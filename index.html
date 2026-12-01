@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Semakan Tuntutan OT &amp; Elaun</title>
 <meta name="description" content="Semak tuntutan kerja lebih masa (OT), elaun atas panggilan (ETAP) dan extended hours (Elaun Lokum) staf Klinik Kesihatan PKD Hulu Langat sebelum dihantar.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f6f0e6">
 <meta property="og:title" content="Semakan Tuntutan OT &amp; Elaun">
 <meta property="og:description" content="Semak tuntutan OT, ETAP dan extended hours staf KK PKD Hulu Langat sebelum dihantar.">
 <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Semakan Tuntutan">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* One working column: officer details, claim-type tabs, then for the active claim type a summary + verdict,
    a month calendar to add dates, and one card per date. Actions sit in a sticky bottom bar. */
@@ -862,6 +862,52 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 .bar .btns .lagi > summary svg { display: block !important; }
 .lagi-m small { padding: 0 12px 8px; color: var(--muted); font-size: 0.74rem; line-height: 1.35; white-space: normal; }
 @media (max-width: 640px) { .bar .btns { width: 100%; } .bar .btns > #lihatBtn { flex: 1 1 0; } .bar .btns > #pdfBtn { flex: 1.4 1 0; } .bar .btns > button { padding: 10px 8px; } }
+/* ==== Warna (Dis 2026): palet yang sama dengan Dashboard Primer. Latar oat hangat, hijau tua sebagai warna utama,
+   garis emas nipis pada kepala, tajuk berserif. Warna dan bentuk sahaja. ==== */
+:root {
+  --bg: #f6f0e6; --surface: #fffdf8; --fg: #1c2a21; --muted: #5f6b5e; --line: #e6dfcf;
+  --accent: #2f6a3d; --accent-soft: #e1ecd9;
+  --ok: #1d7a46; --ok-soft: #e2f0e0; --bad: #b3261e; --bad-soft: #f9e5e2; --warn: #8a5a00; --warn-soft: #f8eccf;
+  --we-bg: #ebe4d6; --cu: #7b3fa8; --cu-soft: #f2e9fa;
+  --gold: #b89655; --gold-ink: #84672a;
+  --c-butir: #2f6a3d; --s-butir: #e1ecd9; --c-dok: #84672a; --s-dok: #f5ecd6; --c-hasil: #2b5f8a; --s-hasil: #e3edf5;
+  --th-tarikh: #243028; --th-masa: #2f6a3d; --th-dok: #7a6230; --th-hasil: #2b5f8a;
+  --t-masa: rgba(47,106,61,0.07); --t-dok: rgba(132,103,42,0.08); --t-hasil: rgba(43,95,138,0.07);
+  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141714; --surface: #1c201c; --fg: #e8eae2; --muted: #9aa294; --line: #2d332d;
+    --accent: #9dc3a9; --accent-soft: #25322a; --ok: #8fd0a4; --ok-soft: #1d3125; --bad: #f28b82; --bad-soft: #3a1d1b; --warn: #e3b55a; --warn-soft: #3a2e14;
+    --we-bg: #242a24; --cu: #c9a0ee; --cu-soft: #2f2339; --gold: #c9a968; --gold-ink: #d4b77c;
+    --c-butir: #9dc3a9; --s-butir: #25322a; --c-dok: #d4b77c; --s-dok: #2e2819; --c-hasil: #8eb4d6; --s-hasil: #1c2a36;
+    --th-tarikh: #111411; --th-masa: #2f5a3c; --th-dok: #5a4a22; --th-hasil: #2a4a66;
+    --t-masa: rgba(157,195,169,0.08); --t-dok: rgba(212,183,124,0.07); --t-hasil: rgba(142,180,214,0.08);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141714; --surface: #1c201c; --fg: #e8eae2; --muted: #9aa294; --line: #2d332d;
+  --accent: #9dc3a9; --accent-soft: #25322a; --ok: #8fd0a4; --ok-soft: #1d3125; --bad: #f28b82; --bad-soft: #3a1d1b; --warn: #e3b55a; --warn-soft: #3a2e14;
+  --we-bg: #242a24; --cu: #c9a0ee; --cu-soft: #2f2339; --gold: #c9a968; --gold-ink: #d4b77c;
+  --c-butir: #9dc3a9; --s-butir: #25322a; --c-dok: #d4b77c; --s-dok: #2e2819; --c-hasil: #8eb4d6; --s-hasil: #1c2a36;
+  --th-tarikh: #111411; --th-masa: #2f5a3c; --th-dok: #5a4a22; --th-hasil: #2a4a66;
+  --t-masa: rgba(157,195,169,0.08); --t-dok: rgba(212,183,124,0.07); --t-hasil: rgba(142,180,214,0.08);
+}
+::selection { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+.intro-k { display: flex; align-items: center; gap: 10px; color: var(--gold-ink); letter-spacing: 0.14em; }
+.intro-k::before { content: ""; flex: none; width: 22px; height: 2px; border-radius: 2px; background: var(--gold); }
+.intro-t, .step-h h2, .docref.comp > summary { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.012em; }
+.intro-t { font-size: 1.45rem; line-height: 1.2; margin-top: 2px; }
+.step-h h2 { font-size: 1.12rem; }
+@media (max-width: 760px) { .intro-t { font-size: 1.28rem; } }
+.apps { border-radius: 16px; padding: 4px; border-color: transparent; box-shadow: 0 1px 2px rgba(58,48,28,0.05), 0 8px 22px rgba(58,48,28,0.06); }
+.apps a { border-radius: 12px; }
+.panel, .docref, .cara, .quick-summary { border-radius: 18px; border-color: color-mix(in srgb, var(--line) 75%, transparent); box-shadow: 0 1px 2px rgba(58,48,28,0.04), 0 10px 28px rgba(58,48,28,0.05); }
+.comp { border-left-color: color-mix(in srgb, var(--line) 75%, transparent) !important; }
+input, select { border-radius: 10px; }
+.bar .btns > button, .confirm button { border-radius: 999px; }
+.lagi > summary { border-radius: 50%; }
+.bar { box-shadow: 0 -8px 24px rgba(58,48,28,0.08); }
 </style>
 </head>
 <body>
