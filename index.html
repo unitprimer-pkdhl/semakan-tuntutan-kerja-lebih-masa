@@ -908,6 +908,17 @@ input, select { border-radius: 10px; }
 .bar .btns > button, .confirm button { border-radius: 999px; }
 .lagi > summary { border-radius: 50%; }
 .bar { box-shadow: 0 -8px 24px rgba(58,48,28,0.08); }
+/* ==== Senarai titik (Dis 2026): panduan panjang dipecah jadi satu baris bagi setiap perkara ==== */
+.pt { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-style: normal; }
+.pt li { position: relative; display: block; counter-increment: none; padding-left: 14px; line-height: 1.4; }
+.docref .dr-foot.pt, #step4 .dr-foot.pt { font-style: normal; font-size: 0.78rem; padding-top: 8px; }
+.pt li::before { content: ""; position: absolute; left: 2px; top: 0.58em; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.pt b { font-weight: 600; }
+ul.panduan { color: var(--muted); font-size: 0.78rem; }
+.pt-h { margin: 10px 0 0 !important; }
+.mod-panduan { font-style: normal; }
+.mod-panduan > b { display: block; color: var(--fg); font-size: 0.9rem; }
+.sheet-help .pt { margin: 0; }
 </style>
 </head>
 <body>
@@ -1627,6 +1638,20 @@ const MOD_NOTE = {
   bap: "<b>Bersedia atas panggilan.</b> Kadar dan syarat belum disahkan, jadi semakan dokumen asas sahaja."
 };
 
+/* Panduan sebagai senarai pendek: setiap ayat, ";" dan "·" jadi satu baris. Paparan sahaja. */
+function ptSplit(t, koma) {
+  let a = t.replace(/\.\s+(?=[A-Z0-9<])/g, ".\u0001").split(/\u0001|;\s+|\s·\s/).map(x => x.trim()).filter(Boolean);
+  if (koma && a.length) {
+    let d = 0, cur = ""; const out = [];
+    for (const ch of a[0]) { if (ch === "(") d++; else if (ch === ")") d--; if (ch === "," && d === 0) { out.push(cur); cur = ""; } else cur += ch; }
+    out.push(cur); a = out.map(x => x.trim().replace(/^dan\s+/, "")).filter(Boolean).concat(a.slice(1));
+  }
+  return a.map(x => x.replace(/\.$/, "")).map(x => x.charAt(0) === "<" ? x : x.charAt(0).toUpperCase() + x.slice(1));
+}
+function ptUl(a) { return '<ul class="pt">' + a.map(x => "<li>" + x + "</li>").join("") + "</ul>"; }
+function ptNote(s) { const m = /^<b>([\s\S]*?)<\/b>\s*([\s\S]*)$/.exec(s || ""); if (!m) return s; const a = ptSplit(m[2]); return a.length < 2 ? s : "<b>" + m[1].replace(/\.$/, "") + "</b>" + ptUl(a); }
+function ptRule(body) { return body.replace(/<p><b>([^<]*?):<\/b>\s*([\s\S]*?)<\/p>/g, (m, lab, txt) => { const a = ptSplit(txt, /^Lulus bila ada/.test(lab)); return a.length < 2 ? m : '<p class="pt-h"><b>' + lab + "</b></p>" + ptUl(a); }); }
+
 function ruleHtml(key) {
   const j = jw() || {};
   let body;
@@ -1649,7 +1674,7 @@ function ruleHtml(key) {
   if (THUMB_MOD[key]) body += "<p><b>Thumbprint lewat / keluar awal:</b> tick <i>Ada lewat / keluar awal</i>, kemudian tick sebab (boleh lebih daripada satu) dan julat minit; OT ditolak ikut julat itu (masa dibundar ke 15 minit). " +
     (key === "lokum" ? "" : "Lewat masuk kerja hakiki: OT bermula selepas staf cukupkan tempoh bekerja sehari (waktu hakiki tamat + minit lewat); masuk selepas 9.00 pagi, OT bermula 6.00 petang (Soalan Lazim Waktu Bekerja Fleksi). ") +
     "Thumbprint tanpa rekod langsung kekal belum lengkap.</p>";
-  return '<details class="rule adv"><summary>Cara kira dan syarat lulus</summary>' + body + "</details>";
+  return '<details class="rule adv"><summary>Cara kira dan syarat lulus</summary>' + ptRule(body) + "</details>";
 }
 
 function resultHtml(key) {
@@ -1959,13 +1984,13 @@ function sheetTableHtml(key) {
   return kalHtml(key) + '<div class="sheet-shell' + (lajurPenuh ? " lajur-penuh" : "") + '"><div class="sheet-toolbar"><div><strong>Jadual ' + BULAN[mo.m - 1] + " " + mo.y + '</strong><div class="sheet-stats" id="sheetStats"></div></div>' +
     '<div class="sheet-legend" aria-label="Petunjuk warna lajur"><span class="lg-masa">Masa &amp; kerja</span><span class="lg-dok">Bukti dokumen</span><span class="lg-hasil">Keputusan</span></div></div>' +
     '<div class="sheet-bulk" id="sheetBulk"></div>' +
-    '<div class="sheet-tel"><span>' + (lajurPenuh ? "Semua lajur dipaparkan. Tatal jadual ke kanan untuk lihat dokumen dan sebab OT." : "Di telefon, sebab OT dan semakan dokumen (surat arahan, jadual, thumbprint) ada dalam butang <b>Butiran</b> pada setiap tarikh.") + '</span>' +
+    '<div class="sheet-tel"><span>' + (lajurPenuh ? "Semua lajur dipaparkan. Tatal jadual ke kanan untuk lihat dokumen dan sebab OT." : "Tekan <b>Butiran</b> pada tarikh untuk isi sebab OT dan tanda dokumen.") + '</span>' +
     '<button type="button" class="ghost small" data-act="lajur" aria-pressed="' + lajurPenuh + '">' + (lajurPenuh ? "Paparan ringkas" : "Tunjuk semua lajur ⇆") + "</button></div>" +
     '<div class="sheet-wrap"><div class="sheet-scroll" id="sheetScroll" role="region" tabindex="0" aria-label="Jadual semakan tuntutan"><table class="ot-sheet"><thead><tr>' + head + '</tr></thead><tbody>' +
     (out.length ? out.join("") : '<tr><td colspan="' + (cols.length + 4) + '" class="sheet-empty">' + (rowFilter === "issues" ? "Tiada tarikh yang perlu tindakan. Semua tarikh dituntut sudah lengkap." : "Belum ada tarikh dipilih. Tekan tarikh dalam kalendar di atas.") + '</td></tr>') +
-    '</tbody></table></div></div><div class="sheet-help"><b>Tip:</b> Tambah atau buang tarikh melalui kalendar di atas. Tandakan dokumen hanya selepas melihat bukti sebenar.' +
-    (warn ? '<div style="margin-top:4px;color:var(--warn)">' + esc(warn) + '</div>' : "") +
-    ' <span class="muted">Jadual boleh ditatal ke kanan jika skrin kecil.</span></div></div>';
+    '</tbody></table></div></div><div class="sheet-help"><ul class="pt"><li>Tambah atau buang tarikh melalui kalendar di atas.</li><li>Tandakan dokumen hanya selepas melihat bukti sebenar.</li>' +
+    (warn ? '<li style="color:var(--warn)">' + esc(warn) + '</li>' : "") +
+    '<li>Jadual boleh ditatal ke kanan jika skrin kecil.</li></ul></div></div>';
 }
 // Kumpulan lajur jadual untuk warna: masa & kerja, bukti dokumen, keputusan.
 const KUMP_DOK = ["surat", "jadual", "ganti", "borang", "thumb", "tiadacuti", "ketik"];
@@ -2034,7 +2059,7 @@ function renderModule() {
   const M=md(key), rows=M.rows, mo=monthInfo();
   if (isEh(key)) { for (let d=1; d<=mo.n;d++) if (rows[d] && rows[d].on && !rows[d].mula && !rows[d].tamat) autoFillEh(rows[d],d,key); save(); }
   const extra = key==="etap" ? '<label class="ck q"><input type="checkbox" data-mk="jarak"' + (M.jarak ? " checked" : "") + '> Rumah pegawai dalam 33 km / 30 minit dari tempat bertugas</label>' : "";
-  box.innerHTML = '<div class="modwrap" data-key="' + key + '"><p class="panduan mod-panduan">' + (isSimple()?MOD_NOTE_S:MOD_NOTE)[key] + '</p>' + (extra ? '<div class="panel modextra">' + extra + '</div>' : "") + sheetTableHtml(key) + '</div>';
+  box.innerHTML = '<div class="modwrap" data-key="' + key + '"><div class="panduan mod-panduan">' + ptNote((isSimple()?MOD_NOTE_S:MOD_NOTE)[key]) + '</div>' + (extra ? '<div class="panel modextra">' + extra + '</div>' : "") + sheetTableHtml(key) + '</div>';
   const sc = $("sheetScroll"); if (sc) sc.addEventListener("scroll", updScrollCue, { passive: true });
   res.innerHTML = '<div data-key="' + key + '">' + resultHtml(key) + "</div>";
 }
@@ -2409,7 +2434,7 @@ function renderDocRef() {
         })() : "") +
         senaraiDok(g, li)
       : '<p class="dr-sub">Pilih jawatan dalam Langkah 1 untuk lihat dokumen yang perlu dilampirkan.</p>') +
-    '<p class="dr-foot">Lampirkan ikut turutan nombor. Disusun untuk KK dan PKD Hulu Langat, bukan hospital (tiada panggilan aktif atau roster BIKWSP). Tuntutan perjalanan sahaja diisi melalui HRMIS. Semua salinan perlu disahkan Ketua Jabatan; hantar ikut tarikh akhir Unit Kewangan PKD.</p>';
+    '<ul class="pt dr-foot"><li>Lampirkan ikut turutan nombor.</li><li>Untuk KK dan PKD Hulu Langat, bukan hospital (tiada panggilan aktif atau roster BIKWSP).</li><li>Tuntutan perjalanan sahaja diisi melalui HRMIS.</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li><li>Hantar ikut tarikh akhir Unit Kewangan PKD.</li></ul>';
   if (box._h !== html) { box._h = html; box.innerHTML = html; }
 }
 function renderOverview() {

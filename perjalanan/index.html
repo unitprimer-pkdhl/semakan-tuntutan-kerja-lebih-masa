@@ -395,6 +395,17 @@ input, select { border-radius: 10px; }
 @media (prefers-color-scheme: dark) { .trip { --c-butir: #8eb4d6; --s-butir: #1c2a36; --c-angkut: #e0a36a; --s-angkut: #33261a; --c-makan: #9dc3a9; --s-makan: #25322a;
   --c-inap: #c9a0ee; --s-inap: #2b2238; --c-dok: #d4b77c; --s-dok: #2e2819; } }
 .bar .st { min-width: 0; }
+/* ==== Senarai titik (Dis 2026): panduan panjang dipecah jadi satu baris bagi setiap perkara ==== */
+.pt { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-style: normal; }
+.pt li { position: relative; display: block; counter-increment: none; padding-left: 14px; line-height: 1.4; }
+.docref .dr-foot.pt, #step4 .dr-foot.pt { font-style: normal; font-size: 0.78rem; padding-top: 8px; }
+.pt li::before { content: ""; position: absolute; left: 2px; top: 0.58em; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.pt b { font-weight: 600; }
+ul.panduan { color: var(--muted); font-size: 0.78rem; }
+.pt-h { margin: 10px 0 0 !important; }
+.mod-panduan { font-style: normal; }
+.mod-panduan > b { display: block; color: var(--fg); font-size: 0.9rem; }
+.sheet-help .pt { margin: 0; }
 </style>
 </head>
 <body>
@@ -459,7 +470,7 @@ input, select { border-radius: 10px; }
     <details class="dr-borang" id="borangBox"><summary>Borang &amp; pautan untuk dimuat turun <span class="dr-bn">3</span></summary><ul id="borangList"></ul></details>
     <p id="docDone" class="pill" style="display:inline-block;margin:0 0 10px"></p>
     <div id="docs"></div>
-    <p class="dr-foot">Disusun untuk KK dan PKD Hulu Langat. Hanya tuntutan perjalanan dalam negeri diisi melalui HRMIS; perjalanan luar negeri guna borang WP1.4, dan OT / on-call / EH guna borang manual (tab Tuntutan OT &amp; Elaun). Semua salinan perlu disahkan Ketua Jabatan.</p>
+    <ul class="pt dr-foot"><li>Disusun untuk KK dan PKD Hulu Langat.</li><li><b>Perjalanan dalam negeri:</b> diisi melalui HRMIS.</li><li><b>Perjalanan luar negeri:</b> guna borang WP1.4.</li><li><b>OT / on-call / EH:</b> guna borang manual (tab Tuntutan OT &amp; Elaun).</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li></ul>
   </section>
 
   <details class="panel rujuk">
@@ -728,15 +739,15 @@ function tripHtml(e, i) {
         '<div class="dtf"><label class="lb">Masa sampai balik</label>' + inp("tamat", t.tamat, "", "datetime-local") + "</div>" +
         '<div><label class="lb">Lokasi tugas</label><select data-k="wilayah">' + Object.keys(WIL_L).map(w => '<option value="' + w + '"' + (t.wilayah === w ? " selected" : "") + ">" + WIL_L[w] + "</option>").join("") + "</select></div>" +
         '<div><label class="lb">Lebih 25 km dari ibu pejabat?</label>' + pilih("luarHQ", [["true", "Ya"], ["false", "Tidak"]], t.luarHQ) + "</div>" +
-      '</div><p class="panduan">Masa bertolak: keluar dari pejabat / rumah untuk tugas. Masa sampai balik: tiba semula di pejabat / rumah selepas tugas. Elaun makan, harian, hotel dan lojing hanya jika destinasi di luar kawasan ibu pejabat (lebih 25 km ikut jalan raya). Perbatuan, tambang, tol dan parkir tetap boleh dituntut walaupun dalam kawasan 25 km.</p></div>' +
-      '<div class="sec s-angkut"><p class="sec-l">Pengangkutan</p><p class="panduan" style="margin:-2px 0 8px">Kenderaan sendiri: dituntut ikut jarak (km) × kadar sekilometer, tambah tol dan parkir. Awam / e-hailing dan kapal terbang: dituntut ikut resit tambang, bukan ikut jarak. Satu perjalanan hanya satu cara bagi setiap laluan.</p><div class="grid4">' +
+      '</div><ul class="pt panduan"><li><b>Masa bertolak:</b> keluar dari pejabat / rumah untuk tugas.</li><li><b>Masa sampai balik:</b> tiba semula di pejabat / rumah selepas tugas.</li><li><b>Elaun makan, harian, hotel dan lojing:</b> hanya jika destinasi di luar kawasan ibu pejabat (lebih 25 km ikut jalan raya).</li><li><b>Perbatuan, tambang, tol dan parkir:</b> tetap boleh dituntut walaupun dalam kawasan 25 km.</li></ul></div>' +
+      '<div class="sec s-angkut"><p class="sec-l">Pengangkutan</p><ul class="pt panduan" style="margin:-2px 0 8px"><li><b>Kenderaan sendiri:</b> dituntut ikut jarak (km) × kadar sekilometer, tambah tol dan parkir.</li><li><b>Awam / e-hailing dan kapal terbang:</b> dituntut ikut resit tambang, bukan ikut jarak.</li><li>Satu perjalanan hanya satu cara bagi setiap laluan.</li></ul><div class="grid4">' +
         '<div class="span4"><label class="lb">Cara perjalanan</label>' + pilih("mod", [["sendiri", "Kenderaan sendiri"], ["awam", "Awam / e-hailing"], ["terbang", "Kapal terbang"], ["jabatan", "Kenderaan jabatan / penganjur"]], t.mod, "wide") + "</div>" +
         (t.mod === "sendiri" ? '<div><label class="lb">Jarak pergi balik</label><div class="km">' + inp("km", t.km, "0", "number") + "<span>km</span></div></div>" : "") +
         (t.mod === "awam" ? wangF("tambangRM", t.tambangRM, "Tambang / e-hailing") : wangF("ehailRM", t.ehailRM, "E-hailing / teksi tambahan")) +
         (t.mod === "terbang" ? wangF("terbangRM", t.terbangRM, "Tambang kapal terbang") : "") +
         wangF("tolRM", t.tolRM, "Tol") + wangF("parkirRM", t.parkirRM, "Parkir") +
-      '</div>' + (t.mod === "sendiri" ? '<p class="panduan">Jarak laluan terdekat ikut Google Maps. Waktu pejabat: dari pejabat atau rumah (mana lebih dekat). Luar waktu pejabat / hari cuti: dari rumah. Dari tempat menginap ke tempat tugas maksimum 25 km sehala.</p>' : "") +
-      (t.mod !== "awam" ? '<p class="panduan">E-hailing / teksi tambahan: contohnya dari lapangan terbang ke hotel atau ke tempat tugas. Jumlahkan semua resit bagi perjalanan ini.</p>' : '<p class="panduan">Masukkan jumlah semua tambang bas, kereta api, teksi atau e-hailing bagi perjalanan ini (pergi balik). Lampirkan e-resit.</p>') + "</div>" +
+      '</div>' + (t.mod === "sendiri" ? '<ul class="pt panduan"><li>Jarak laluan terdekat ikut Google Maps.</li><li><b>Waktu pejabat:</b> dari pejabat atau rumah (mana lebih dekat).</li><li><b>Luar waktu pejabat / hari cuti:</b> dari rumah.</li><li><b>Dari tempat menginap ke tempat tugas:</b> maksimum 25 km sehala.</li></ul>' : "") +
+      (t.mod !== "awam" ? '<ul class="pt panduan"><li><b>E-hailing / teksi tambahan:</b> contohnya dari lapangan terbang ke hotel atau ke tempat tugas.</li><li>Jumlahkan semua resit bagi perjalanan ini.</li></ul>' : '<ul class="pt panduan"><li>Masukkan jumlah semua tambang bas, kereta api, teksi atau e-hailing bagi perjalanan ini (pergi balik).</li><li>Lampirkan e-resit.</li></ul>') + "</div>" +
       (luar ? '<div class="sec s-makan"><p class="sec-l">Makan disediakan oleh kerajaan / penganjur</p><div class="grid4">' +
         '<div class="span4">' + '<label class="ck"><input type="checkbox" data-k="semuaMakan"' + (t.semuaMakan ? " checked" : "") + "> Semua makan disediakan sepanjang perjalanan</label></div>" +
         (t.semuaMakan ? "" : '<div><label class="lb">Sarapan (kali)</label>' + inp("mSarapan", t.mSarapan, "0", "number") + '</div><div><label class="lb">Tengah hari (kali)</label>' + inp("mTengah", t.mTengah, "0", "number") + '</div><div><label class="lb">Malam (kali)</label>' + inp("mMalam", t.mMalam, "0", "number") + "</div>") +
