@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Semakan Tuntutan Perjalanan</title>
 <meta name="description" content="Semak tuntutan perjalanan dalam negeri (WP1.4) staf Unit Primer PKD Hulu Langat sebelum dihantar: perbatuan, elaun makan / harian, hotel / lojing, tambang, tol dan parkir.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f6f0e6">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Semakan Tuntutan">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 :root {
   --bg: #f4f6f8; --surface: #ffffff; --fg: #16202a; --muted: #5c6b78; --line: #d9e0e6;
@@ -286,6 +286,115 @@ button.pill { border: 0; cursor: pointer; font: inherit; font-size: 0.72rem; fon
 .dr-legend .cb:hover { background: var(--surface); }
 .dr-ke { display: block; width: fit-content; margin-top: 3px; padding: 1px 8px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 600; cursor: pointer; line-height: 1.5; }
 .dr-ke:hover { background: var(--accent); color: var(--surface); }
+/* ==== Kemas (Dis 2026). Rupa dan susunan sahaja; kiraan (CALC) tidak disentuh.
+   Kepala tanpa kotak dengan dua pautan senyap; Cara guna berlipat; suis Ringkas/Penuh di kaki halaman;
+   bahagian tanpa jalur warna tebal; bar bawah dengan satu butang utama dan menu kecil untuk Refresh semua. ==== */
+.wrap { gap: 12px; }
+.intro { background: none; border: 0; border-radius: 0; padding: 2px 2px 0; gap: 3px; }
+.intro-t { font-size: 1.2rem; }
+.intro:not(.buka) .intro-p, .intro:not(.buka) .intro-g, .intro:not(.buka) .intro-n { display: none; }
+.intro.buka .intro-p { margin-top: 4px; }
+.intro-tog { display: inline-block; }
+.intro-f { margin-top: 0; }
+.intro-act { gap: 0 20px; align-items: center; }
+.intro-act .lapor:not(.pasang) { border: 0; border-radius: 0; background: none; padding: 7px 0; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--accent); cursor: pointer; }
+.intro-act .lapor:not(.pasang):hover { background: none; text-decoration: underline; }
+@media (max-width: 760px) { .intro { padding: 0 2px; gap: 2px; } .intro-t { font-size: 1.08rem; } }
+
+.cara { border-radius: 14px; padding: 4px 14px; gap: 0; }
+.cara-l { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.cara-l li + li { border-top: 1px solid var(--line); }
+.cara-l a { border: 0; border-radius: 0; padding: 10px 0; height: auto; }
+.cara-l a:hover b { color: var(--accent); }
+@media (min-width: 900px) { .cara { padding: 8px 16px; } .cara-l { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; } .cara-l li + li { border-top: 0; } }
+
+.panel, .docref, .quick-summary { border-radius: 14px; }
+.panel { padding: 14px; }
+.docref { padding: 14px; }
+.comp { border-left: 1px solid var(--line) !important; }
+.comp.tint { background: var(--surface); }
+.comp.tint input, .comp.tint select { background: var(--bg); }
+.step-h { align-items: center; }
+.step-h .refresh-sec { border-color: transparent; background: none; color: var(--muted); padding: 5px 2px; }
+.step-h .refresh-sec:hover { background: none; color: var(--accent); }
+@media (max-width: 760px) { .step-h.out .sub { display: none; } }
+
+.modesw.paparan { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; }
+.modesw.paparan .pap-l { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+.modesw.paparan .seg button { padding: 5px 12px; font-size: 0.8rem; }
+.asas { border: 0; background: none; padding: 0; justify-content: center; text-align: center; }
+.asas.lapuk { border: 1px solid var(--warn); padding: 6px 10px; }
+
+body { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.bar { box-shadow: 0 -6px 20px rgba(22, 32, 42, 0.06); }
+.bar .btns { display: flex !important; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.bar .btns[hidden] { display: none !important; }
+.bar .btns > button { white-space: nowrap; }
+.lagi { position: relative; flex: none; }
+.lagi > summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 42px; height: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); -webkit-user-select: none; user-select: none; }
+.lagi > summary::-webkit-details-marker { display: none; }
+.lagi > summary:hover, .lagi[open] > summary { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.lagi-m { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 40; width: max-content; max-width: min(290px, 86vw); display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(22, 32, 42, 0.18); }
+.bar .btns .lagi-m #resetBtn { display: flex; align-items: center; justify-content: flex-start !important; gap: 8px; width: 100%; border-color: transparent; padding: 10px 12px !important; font-size: 0.88rem !important; text-align: left !important; }
+.bar .btns .lagi-m #resetBtn svg { display: inline !important; }
+.bar .btns .lagi > summary svg { display: block !important; }
+.lagi-m small { padding: 0 12px 8px; color: var(--muted); font-size: 0.74rem; line-height: 1.35; white-space: normal; }
+@media (max-width: 640px) { .bar .btns { width: 100%; } .bar .btns > #lihatBtn { flex: 1 1 0; } .bar .btns > #pdfBtn { flex: 1.4 1 0; } .bar .btns > button { padding: 10px 8px; } }
+/* ==== Warna (Dis 2026): palet yang sama dengan Dashboard Primer. Latar oat hangat, hijau tua sebagai warna utama,
+   garis emas nipis pada kepala, tajuk berserif. Warna dan bentuk sahaja. ==== */
+:root {
+  --bg: #f6f0e6; --surface: #fffdf8; --fg: #1c2a21; --muted: #5f6b5e; --line: #e6dfcf;
+  --accent: #2f6a3d; --accent-soft: #e1ecd9;
+  --ok: #1d7a46; --ok-soft: #e2f0e0; --bad: #b3261e; --bad-soft: #f9e5e2; --warn: #8a5a00; --warn-soft: #f8eccf;
+  --we-bg: #ebe4d6; --cu: #7b3fa8; --cu-soft: #f2e9fa;
+  --gold: #b89655; --gold-ink: #84672a;
+  --c-butir: #2f6a3d; --s-butir: #e1ecd9; --c-dok: #84672a; --s-dok: #f5ecd6; --c-hasil: #2b5f8a; --s-hasil: #e3edf5;
+  --th-tarikh: #243028; --th-masa: #2f6a3d; --th-dok: #7a6230; --th-hasil: #2b5f8a;
+  --t-masa: rgba(47,106,61,0.07); --t-dok: rgba(132,103,42,0.08); --t-hasil: rgba(43,95,138,0.07);
+  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141714; --surface: #1c201c; --fg: #e8eae2; --muted: #9aa294; --line: #2d332d;
+    --accent: #9dc3a9; --accent-soft: #25322a; --ok: #8fd0a4; --ok-soft: #1d3125; --bad: #f28b82; --bad-soft: #3a1d1b; --warn: #e3b55a; --warn-soft: #3a2e14;
+    --we-bg: #242a24; --cu: #c9a0ee; --cu-soft: #2f2339; --gold: #c9a968; --gold-ink: #d4b77c;
+    --c-butir: #9dc3a9; --s-butir: #25322a; --c-dok: #d4b77c; --s-dok: #2e2819; --c-hasil: #8eb4d6; --s-hasil: #1c2a36;
+    --th-tarikh: #111411; --th-masa: #2f5a3c; --th-dok: #5a4a22; --th-hasil: #2a4a66;
+    --t-masa: rgba(157,195,169,0.08); --t-dok: rgba(212,183,124,0.07); --t-hasil: rgba(142,180,214,0.08);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141714; --surface: #1c201c; --fg: #e8eae2; --muted: #9aa294; --line: #2d332d;
+  --accent: #9dc3a9; --accent-soft: #25322a; --ok: #8fd0a4; --ok-soft: #1d3125; --bad: #f28b82; --bad-soft: #3a1d1b; --warn: #e3b55a; --warn-soft: #3a2e14;
+  --we-bg: #242a24; --cu: #c9a0ee; --cu-soft: #2f2339; --gold: #c9a968; --gold-ink: #d4b77c;
+  --c-butir: #9dc3a9; --s-butir: #25322a; --c-dok: #d4b77c; --s-dok: #2e2819; --c-hasil: #8eb4d6; --s-hasil: #1c2a36;
+  --th-tarikh: #111411; --th-masa: #2f5a3c; --th-dok: #5a4a22; --th-hasil: #2a4a66;
+  --t-masa: rgba(157,195,169,0.08); --t-dok: rgba(212,183,124,0.07); --t-hasil: rgba(142,180,214,0.08);
+}
+::selection { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+.intro-k { display: flex; align-items: center; gap: 10px; color: var(--gold-ink); letter-spacing: 0.14em; }
+.intro-k::before { content: ""; flex: none; width: 22px; height: 2px; border-radius: 2px; background: var(--gold); }
+.intro-t, .step-h h2, .docref.comp > summary { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.012em; }
+.intro-t { font-size: 1.45rem; line-height: 1.2; margin-top: 2px; }
+.step-h h2 { font-size: 1.12rem; }
+@media (max-width: 760px) { .intro-t { font-size: 1.28rem; } }
+.apps { border-radius: 16px; padding: 4px; border-color: transparent; box-shadow: 0 1px 2px rgba(58,48,28,0.05), 0 8px 22px rgba(58,48,28,0.06); }
+.apps a { border-radius: 12px; }
+.panel, .docref, .cara, .quick-summary { border-radius: 18px; border-color: color-mix(in srgb, var(--line) 75%, transparent); box-shadow: 0 1px 2px rgba(58,48,28,0.04), 0 10px 28px rgba(58,48,28,0.05); }
+.comp { border-left-color: color-mix(in srgb, var(--line) 75%, transparent) !important; }
+input, select { border-radius: 10px; }
+.bar .btns > button, .confirm button { border-radius: 999px; }
+.lagi > summary { border-radius: 50%; }
+.bar { box-shadow: 0 -8px 24px rgba(58,48,28,0.08); }
+/* Halaman perjalanan: butang kecil dalam tajuk bahagian, dan warna bahagian kad perjalanan ikut palet baharu */
+.step-h .act { border-color: transparent; background: none; color: var(--muted); padding: 5px 2px; }
+.step-h .act:hover { background: none; color: var(--accent); }
+@media (max-width: 760px) { #step2 .step-h .sub { display: none; } }
+.trip { --c-butir: #2b5f8a; --s-butir: #e3edf5; --c-angkut: #a8612a; --s-angkut: #f8ecdc; --c-makan: #2f6a3d; --s-makan: #e1ecd9;
+  --c-inap: #7a54a8; --s-inap: #f1eaf8; --c-dok: #84672a; --s-dok: #f5ecd6; }
+@media (prefers-color-scheme: dark) { .trip { --c-butir: #8eb4d6; --s-butir: #1c2a36; --c-angkut: #e0a36a; --s-angkut: #33261a; --c-makan: #9dc3a9; --s-makan: #25322a;
+  --c-inap: #c9a0ee; --s-inap: #2b2238; --c-dok: #d4b77c; --s-dok: #2e2819; } }
+.bar .st { min-width: 0; }
 </style>
 </head>
 <body>
@@ -299,13 +408,12 @@ button.pill { border: 0; cursor: pointer; font: inherit; font-size: 0.72rem; fon
       <li><b>Tuntutan Perjalanan</b><span>Tugas rasmi dan kursus dalam negeri mengikut Pekeliling Perbendaharaan WP1.4.</span></li>
     </ul>
     <div class="intro-f">
-      <span class="intro-act"><button type="button" class="lapor intro-tog" id="introTog" aria-expanded="false">Tentang laman ▾</button><button type="button" class="lapor pasang" id="pasangBtn" hidden>Pasang aplikasi</button><a class="lapor" href="https://docs.google.com/forms/d/e/1FAIpQLScPYu-SmoEU98ZzhJWp0CUulEUHiSOdkNhzAqDnnWZDNGfzqQ/viewform?usp=pp_url&amp;entry.1896277982=Tuntutan%20Perjalanan" target="_blank" rel="noopener">Lapor kesilapan / cadangan ↗</a></span>
+      <span class="intro-act"><button type="button" class="lapor intro-tog" id="caraTog" aria-expanded="false" aria-controls="cara">Cara guna ▾</button><button type="button" class="lapor intro-tog" id="introTog" aria-expanded="false">Tentang laman ▾</button><button type="button" class="lapor pasang" id="pasangBtn" hidden>Pasang aplikasi</button></span>
       <p class="pasang-ios" id="pasangIos" hidden>Di iPhone / iPad: buka laman ini dalam Safari, tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas), kemudian pilih <b>Add to Home Screen</b>.</p></div>
   </section>
   <nav class="apps" aria-label="Jenis semakan"><a href="../">Tuntutan OT &amp; Elaun</a><a href="./" aria-current="page">Tuntutan Perjalanan</a></nav>
 
-  <section class="cara" id="cara" aria-label="Cara guna">
-    <div class="cara-h"><b>Cara guna</b><span>4 langkah · tekan langkah untuk pergi ke bahagian itu</span><button type="button" class="ghost small" id="caraTog" aria-expanded="true">Sembunyikan ▴</button></div>
+  <section class="cara tutup" id="cara" aria-label="Cara guna" hidden>
     <ol class="cara-l">
       <li><a href="#step1"><b>Isi maklumat pegawai</b><span>Nama, gred, ibu pejabat, bulan dan kenderaan sendiri.</span></a></li>
       <li><a href="#step2"><b>Isi satu kad bagi setiap perjalanan</b><span>Masa bertolak dan sampai balik, destinasi, jarak ikut Google Maps, makan dan penginapan.</span></a></li>
@@ -314,13 +422,13 @@ button.pill { border: 0; cursor: pointer; font: inherit; font-size: 0.72rem; fon
     </ol>
   </section>
 <script>(function () { var c = document.getElementById("cara"), b = document.getElementById("caraTog"), K = "semakan-cara-pj";
-  function set(t) { c.classList.toggle("tutup", t); b.textContent = t ? "Tunjuk ▾" : "Sembunyikan ▴"; b.setAttribute("aria-expanded", String(!t)); }
-  var t = false; try { t = localStorage.getItem(K) === "1"; } catch (e) {}
+  function set(t) { c.classList.toggle("tutup", t); c.hidden = t; b.textContent = t ? "Cara guna ▾" : "Tutup cara guna ▴"; b.setAttribute("aria-expanded", String(!t)); }
+  var t = true; try { var v = localStorage.getItem(K); if (v !== null) t = v === "1"; } catch (e) {}
   set(t); b.addEventListener("click", function () { var n = !c.classList.contains("tutup"); set(n); try { localStorage.setItem(K, n ? "1" : "0"); } catch (e) {} }); })();</script>
   <section class="panel" id="step1">
     <div class="step-h"><span class="num">1</span><div><h2>Maklumat pegawai</h2></div><button type="button" class="ghost small act" id="refStaff">Refresh pegawai</button></div>
     <div class="fields">
-      <div class="span2"><label class="lb" for="nama">Nama pegawai</label><input id="nama" type="text" autocomplete="off" placeholder="Contoh: Nur Aisyah binti Ahmad"><small class="hint">Untuk pegawai lain, klik Refresh semua supaya tuntutan tidak bercampur.</small></div>
+      <div class="span2"><label class="lb" for="nama">Nama pegawai</label><input id="nama" type="text" autocomplete="off" placeholder="Contoh: Nur Aisyah binti Ahmad"><small class="hint">Untuk pegawai lain, guna Refresh semua (butang ⋯ di bawah) supaya tuntutan tidak bercampur.</small></div>
       <div class="span2"><label class="lb" for="gred">Gred (SSPA)</label><select id="gred">
         <option value="">Pilih gred</option>
         <option value="g18">Gred 1 – 8</option>
@@ -384,11 +492,18 @@ button.pill { border: 0; cursor: pointer; font: inherit; font-size: 0.72rem; fon
   <div class="btns" id="btns">
     <button class="ghost" id="lihatBtn" type="button">Lihat PDF</button>
     <button class="primary" id="pdfBtn" type="button">Muat turun PDF</button>
-    <button class="ghost risky" id="resetBtn" type="button">Refresh semua</button>
+    <details class="lagi" id="lagi"><summary aria-label="Pilihan lain" title="Pilihan lain"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></summary>
+      <div class="lagi-m">
+        <button class="ghost risky" id="resetBtn" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh semua</button>
+        <small>Padam semua isian dan mula semula.</small>
+      </div></details>
   </div>
   <div class="confirm" id="afterPdf" hidden><span><b>PDF dah dimuat turun.</b> Jika komputer ini dikongsi, padam isian supaya staf lain tak nampak maklumat anda.</span><button class="danger" id="padamBtn" type="button">Padam isian</button><button class="ghost" id="simpanBtn" type="button">Simpan dulu</button></div>
 </div></div>
 
+<script>(function () { var d = document.getElementById("lagi"); if (!d) return;
+  document.addEventListener("click", function (e) { if (d.open && (!d.contains(e.target) || e.target.closest("#resetBtn"))) d.open = false; }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { d.open = false; d.querySelector("summary").focus(); } }); })();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
