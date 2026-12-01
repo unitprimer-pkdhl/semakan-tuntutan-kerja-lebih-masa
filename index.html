@@ -808,6 +808,60 @@ tr.sasar > td { background-color: var(--warn-soft); }
 .dr-legend .cb:hover { background: var(--surface); }
 .dr-ke { display: block; width: fit-content; margin-top: 3px; padding: 1px 8px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 600; cursor: pointer; line-height: 1.5; }
 .dr-ke:hover { background: var(--accent); color: var(--surface); }
+/* ==== Kemas (Dis 2026). Rupa dan susunan sahaja; kiraan (CALC) tidak disentuh.
+   Kepala tanpa kotak dengan dua pautan senyap; Cara guna berlipat; suis Ringkas/Penuh di kaki halaman;
+   bahagian tanpa jalur warna tebal; bar bawah dengan satu butang utama dan menu kecil untuk Refresh semua. ==== */
+.wrap { gap: 12px; }
+.intro { background: none; border: 0; border-radius: 0; padding: 2px 2px 0; gap: 3px; }
+.intro-t { font-size: 1.2rem; }
+.intro:not(.buka) .intro-p, .intro:not(.buka) .intro-g, .intro:not(.buka) .intro-n { display: none; }
+.intro.buka .intro-p { margin-top: 4px; }
+.intro-tog { display: inline-block; }
+.intro-f { margin-top: 0; }
+.intro-act { gap: 0 20px; align-items: center; }
+.intro-act .lapor:not(.pasang) { border: 0; border-radius: 0; background: none; padding: 7px 0; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--accent); cursor: pointer; }
+.intro-act .lapor:not(.pasang):hover { background: none; text-decoration: underline; }
+@media (max-width: 760px) { .intro { padding: 0 2px; gap: 2px; } .intro-t { font-size: 1.08rem; } }
+
+.cara { border-radius: 14px; padding: 4px 14px; gap: 0; }
+.cara-l { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.cara-l li + li { border-top: 1px solid var(--line); }
+.cara-l a { border: 0; border-radius: 0; padding: 10px 0; height: auto; }
+.cara-l a:hover b { color: var(--accent); }
+@media (min-width: 900px) { .cara { padding: 8px 16px; } .cara-l { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; } .cara-l li + li { border-top: 0; } }
+
+.panel, .docref, .quick-summary { border-radius: 14px; }
+.panel { padding: 14px; }
+.docref { padding: 14px; }
+.comp { border-left: 1px solid var(--line) !important; }
+.comp.tint { background: var(--surface); }
+.comp.tint input, .comp.tint select { background: var(--bg); }
+.step-h { align-items: center; }
+.step-h .refresh-sec { border-color: transparent; background: none; color: var(--muted); padding: 5px 2px; }
+.step-h .refresh-sec:hover { background: none; color: var(--accent); }
+@media (max-width: 760px) { .step-h.out .sub { display: none; } }
+
+.modesw.paparan { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; }
+.modesw.paparan .pap-l { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+.modesw.paparan .seg button { padding: 5px 12px; font-size: 0.8rem; }
+.asas { border: 0; background: none; padding: 0; justify-content: center; text-align: center; }
+.asas.lapuk { border: 1px solid var(--warn); padding: 6px 10px; }
+
+body { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.bar { box-shadow: 0 -6px 20px rgba(22, 32, 42, 0.06); }
+.bar .btns { display: flex !important; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.bar .btns[hidden] { display: none !important; }
+.bar .btns > button { white-space: nowrap; }
+.lagi { position: relative; flex: none; }
+.lagi > summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 42px; height: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); -webkit-user-select: none; user-select: none; }
+.lagi > summary::-webkit-details-marker { display: none; }
+.lagi > summary:hover, .lagi[open] > summary { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.lagi-m { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 40; width: max-content; max-width: min(290px, 86vw); display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(22, 32, 42, 0.18); }
+.bar .btns .lagi-m #resetBtn { display: flex; align-items: center; justify-content: flex-start !important; gap: 8px; width: 100%; border-color: transparent; padding: 10px 12px !important; font-size: 0.88rem !important; text-align: left !important; }
+.bar .btns .lagi-m #resetBtn svg { display: inline !important; }
+.bar .btns .lagi > summary svg { display: block !important; }
+.lagi-m small { padding: 0 12px 8px; color: var(--muted); font-size: 0.74rem; line-height: 1.35; white-space: normal; }
+@media (max-width: 640px) { .bar .btns { width: 100%; } .bar .btns > #lihatBtn { flex: 1 1 0; } .bar .btns > #pdfBtn { flex: 1.4 1 0; } .bar .btns > button { padding: 10px 8px; } }
 </style>
 </head>
 <body>
@@ -821,21 +875,14 @@ tr.sasar > td { background-color: var(--warn-soft); }
       <li><b>Tuntutan Perjalanan</b><span>Tugas rasmi dan kursus dalam negeri mengikut Pekeliling Perbendaharaan WP1.4.</span></li>
     </ul>
     <div class="intro-f">
-      <span class="intro-act"><button type="button" class="lapor intro-tog" id="introTog" aria-expanded="false">Tentang laman ▾</button><button type="button" class="lapor pasang" id="pasangBtn" hidden>Pasang aplikasi</button><a class="lapor" href="https://docs.google.com/forms/d/e/1FAIpQLScPYu-SmoEU98ZzhJWp0CUulEUHiSOdkNhzAqDnnWZDNGfzqQ/viewform?usp=pp_url&amp;entry.1896277982=Tuntutan%20OT%20%26%20Elaun" target="_blank" rel="noopener">Lapor kesilapan / cadangan ↗</a></span>
+      <span class="intro-act"><button type="button" class="lapor intro-tog" id="caraTog" aria-expanded="false" aria-controls="cara">Cara guna ▾</button><button type="button" class="lapor intro-tog" id="introTog" aria-expanded="false">Tentang laman ▾</button><button type="button" class="lapor pasang" id="pasangBtn" hidden>Pasang aplikasi</button></span>
       <p class="pasang-ios" id="pasangIos" hidden>Di iPhone / iPad: buka laman ini dalam Safari, tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas), kemudian pilih <b>Add to Home Screen</b>.</p></div>
   </section>
   <div class="topbar">
   <nav class="apps" aria-label="Jenis semakan"><a href="./" aria-current="page">Tuntutan OT &amp; Elaun</a><a href="perjalanan/">Tuntutan Perjalanan</a></nav>
-  <div class="modesw">
-      <div class="seg" role="group" aria-label="Paparan">
-        <button type="button" data-mode="ringkas" aria-pressed="true">Ringkas</button><button type="button" data-mode="penuh" aria-pressed="false">Penuh</button>
-      </div>
-      <small id="modeHint"></small>
-    </div>
   </div>
 
-  <section class="cara" id="cara" aria-label="Cara guna">
-    <div class="cara-h"><b>Cara guna</b><span>4 langkah · tekan langkah untuk pergi ke bahagian itu</span><button type="button" class="ghost small" id="caraTog" aria-expanded="true">Sembunyikan ▴</button></div>
+  <section class="cara tutup" id="cara" aria-label="Cara guna" hidden>
     <ol class="cara-l">
       <li><a href="#step1"><b>Isi maklumat pegawai</b><span>Nama, jawatan, klinik dan bulan tuntutan.</span></a></li>
       <li><a href="#step2"><b>Tekan tarikh dalam kalendar</b><span>Pilih jenis tuntutan (on-call / extended hours / OT), kemudian tekan tarikh bertugas. Masa extended hours diisi automatik ikut waktu dalam surat arahan.</span></a></li>
@@ -844,15 +891,15 @@ tr.sasar > td { background-color: var(--warn-soft); }
     </ol>
   </section>
 <script>(function () { var c = document.getElementById("cara"), b = document.getElementById("caraTog"), K = "semakan-cara-ot";
-  function set(t) { c.classList.toggle("tutup", t); b.textContent = t ? "Tunjuk ▾" : "Sembunyikan ▴"; b.setAttribute("aria-expanded", String(!t)); }
-  var t = false; try { t = localStorage.getItem(K) === "1"; } catch (e) {}
+  function set(t) { c.classList.toggle("tutup", t); c.hidden = t; b.textContent = t ? "Cara guna ▾" : "Tutup cara guna ▴"; b.setAttribute("aria-expanded", String(!t)); }
+  var t = true; try { var v = localStorage.getItem(K); if (v !== null) t = v === "1"; } catch (e) {}
   set(t); b.addEventListener("click", function () { var n = !c.classList.contains("tutup"); set(n); try { localStorage.setItem(K, n ? "1" : "0"); } catch (e) {} }); })();</script>
   <div class="layout">
   <div class="maincol">
   <section class="panel comp c-butir tint" id="step1">
     <div class="step-h"><span class="num">1</span><div><h2>Maklumat pegawai</h2></div><button type="button" class="ghost refresh-sec" id="refStaff" title="Kosongkan maklumat pegawai sahaja. Tarikh tuntutan kekal."><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh pegawai</button></div>
     <div class="fields">
-      <div class="field span2"><label for="nama">Nama pegawai</label><input id="nama" type="text" autocomplete="off" placeholder="Contoh: Nur Aisyah binti Ahmad"><small class="name-note" id="identityHint">Untuk pegawai lain, klik <b>Refresh semua</b> supaya rekod tidak bercampur.</small></div>
+      <div class="field span2"><label for="nama">Nama pegawai</label><input id="nama" type="text" autocomplete="off" placeholder="Contoh: Nur Aisyah binti Ahmad"><small class="name-note" id="identityHint">Untuk pegawai lain, guna <b>Refresh semua</b> (butang ⋯ di bawah) supaya rekod tidak bercampur.</small></div>
       <div class="field span2"><label for="jawatan">Jawatan</label><select id="jawatan"></select></div>
       <div class="field"><label for="fasiliti">Klinik bertugas</label><select id="fasiliti"></select></div>
       <div class="field"><label for="bulan">Bulan tuntutan</label><input id="bulan" type="month"></div>
@@ -892,6 +939,12 @@ tr.sasar > td { background-color: var(--warn-soft); }
   </div>
   <details class="docref comp c-dok tint" id="docRef" open hidden aria-label="Dokumen wajib dilampirkan"></details>
   </div>
+  <div class="modesw paparan"><span class="pap-l">Paparan</span>
+      <div class="seg" role="group" aria-label="Paparan">
+        <button type="button" data-mode="ringkas" aria-pressed="true">Ringkas</button><button type="button" data-mode="penuh" aria-pressed="false">Penuh</button>
+      </div>
+      <small id="modeHint"></small>
+    </div>
   <div class="asas-w"><p class="asas" id="asas" data-semak="2026-11-15"><b>Asas kadar:</b><span>MyPPSM SR.4.3.1 (pindaan 18 Dis 2025) · ETAP mulai 1 Okt 2025 · waktu Elaun Lokum ikut Surat Edaran KKM 10 Dis 2025 · cuti umum Selangor 2026–2027</span><span class="semak">✓ Disemak 15 Nov 2026</span></p><script>(function () { var e = document.getElementById("asas"); if (!e) return; var d = Date.parse(e.getAttribute("data-semak") + "T00:00:00+08:00");
   if (Date.now() - d > 183 * 864e5) { e.classList.add("lapuk"); e.insertAdjacentHTML("beforeend", '<b class="lapuk-t">Lebih 6 bulan sejak semakan terakhir. Sahkan kadar dengan Unit Kewangan sebelum hantar tuntutan.</b>');
     var n = document.querySelector(".apps"); if (n) (n.closest(".topbar") || n).insertAdjacentHTML("afterend", '<p class="asas-top">Kadar dalam laman ini kali terakhir disemak lebih 6 bulan lalu. Sahkan dengan Unit Kewangan sebelum hantar tuntutan.</p>'); } })();</script></div>
@@ -905,7 +958,11 @@ tr.sasar > td { background-color: var(--warn-soft); }
     <div class="btns" id="btns">
       <button class="ghost" id="lihatBtn" type="button" title="Buka ringkasan PDF dalam tab baharu untuk disemak"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat PDF</button>
       <button class="primary" id="pdfBtn" type="button">Muat turun PDF</button>
-      <button class="ghost risky refresh-all" id="resetBtn" type="button" title="Padam semua isian (maklumat pegawai dan tuntutan) dan mula semula. Tetapan kekal."><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh semua</button>
+      <details class="lagi" id="lagi"><summary aria-label="Pilihan lain" title="Pilihan lain"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></summary>
+        <div class="lagi-m">
+    <button class="ghost risky refresh-all" id="resetBtn" type="button" title="Padam semua isian (maklumat pegawai dan tuntutan) dan mula semula. Tetapan kekal."><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh semua</button>
+          <small>Padam semua isian dan mula semula. Tetapan kekal.</small>
+        </div></details>
     </div>
     <div class="confirm" id="afterPdf" hidden>
       <span><b>PDF dah dimuat turun.</b> Jika komputer ini dikongsi, padam isian pegawai ini supaya staf lain tak nampak nama dan gaji.</span>
@@ -920,6 +977,9 @@ tr.sasar > td { background-color: var(--warn-soft); }
   </div>
 </div>
 
+<script>(function () { var d = document.getElementById("lagi"); if (!d) return;
+  document.addEventListener("click", function (e) { if (d.open && (!d.contains(e.target) || e.target.closest("#resetBtn"))) d.open = false; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { d.open = false; d.querySelector("summary").focus(); } }); })();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
@@ -1325,7 +1385,7 @@ function hasActiveClaims() {
   return Object.values(state.data || {}).some(period => Object.values(period || {}).some(mod => mod && mod.rows && Object.values(mod.rows).some(row => row && row.on)));
 }
 function refreshNameLock() {
-  $("identityHint").textContent = hasActiveClaims() && !String(state.nama || "").trim() ? "Isi nama pegawai sebelum semakan. Untuk staf lain, klik Refresh semua." : "Untuk pegawai lain, klik Refresh semua supaya tuntutan tidak bercampur.";
+  $("identityHint").textContent = hasActiveClaims() && !String(state.nama || "").trim() ? "Isi nama pegawai sebelum semakan. Untuk staf lain, guna Refresh semua (butang ⋯ di bawah)." : "Untuk pegawai lain, guna Refresh semua (butang ⋯ di bawah) supaya tuntutan tidak bercampur.";
 }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
 
@@ -2637,7 +2697,7 @@ document.querySelectorAll("[data-kali]").forEach(b => b.addEventListener("click"
   state.kaliPertama = state.kaliPertama === b.dataset.kali ? null : b.dataset.kali; save(); renderTabs(); refresh();
 }));
 $("refStaff").addEventListener("click", () => {
-  if (!window.confirm("Kosongkan maklumat pegawai (nama, jawatan, klinik, gaji dan EPK)? Tarikh tuntutan tidak dipadam.\n\nUntuk staf lain, guna Refresh semua di bawah.")) return;
+  if (!window.confirm("Kosongkan maklumat pegawai (nama, jawatan, klinik, gaji dan EPK)? Tarikh tuntutan tidak dipadam.\n\nUntuk staf lain, guna Refresh semua (butang ⋯ di bawah).")) return;
   Object.assign(state, { nama: "", jawatan: "", fasiliti: "", gaji: "", kaliPertama: null, tanggungKerja: false, hakiki: "", tab: "" });
   nameEditUnlocked = false; save(); renderAll();
   $("msg").textContent = "Maklumat pegawai dikosongkan. Tarikh tuntutan kekal.";
