@@ -919,6 +919,22 @@ ul.panduan { color: var(--muted); font-size: 0.78rem; }
 .mod-panduan { font-style: normal; }
 .mod-panduan > b { display: block; color: var(--fg); font-size: 0.9rem; }
 .sheet-help .pt { margin: 0; }
+/* Cara kira dan syarat lulus: bahagian bertajuk, jadual kecil untuk angka */
+.rule .rs-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; margin-top: 6px; }
+.rule .rs { padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
+.rule .rs:first-child { border-top: 0; padding-top: 6px; }
+.rule h4 { margin: 0 0 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); line-height: 1.4; }
+.rule h4 small { margin-left: 4px; font-size: 0.72rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.rule .fx { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg); color: var(--fg); font-family: var(--font-num); font-size: 0.78rem; overflow-wrap: anywhere; }
+.rule .pt { margin: 0; gap: 5px; }
+.rule .pt .pt { margin: 4px 0 0; }
+.rule .pt .pt li::before { background: none; box-shadow: inset 0 0 0 1px var(--gold); }
+.kv { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.kv li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 7px 10px; }
+.kv li + li { border-top: 1px solid var(--line); }
+.kv b { flex: 0 1 auto; max-width: 58%; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv + .pt { margin-top: 8px; }
+@media (min-width: 900px) { .rule .rs-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rule .rs:nth-child(2) { border-top: 0; padding-top: 6px; } }
 </style>
 </head>
 <body>
@@ -1650,31 +1666,45 @@ function ptSplit(t, koma) {
 }
 function ptUl(a) { return '<ul class="pt">' + a.map(x => "<li>" + x + "</li>").join("") + "</ul>"; }
 function ptNote(s) { const m = /^<b>([\s\S]*?)<\/b>\s*([\s\S]*)$/.exec(s || ""); if (!m) return s; const a = ptSplit(m[2]); return a.length < 2 ? s : "<b>" + m[1].replace(/\.$/, "") + "</b>" + ptUl(a); }
-function ptRule(body) { return body.replace(/<p><b>([^<]*?):<\/b>\s*([\s\S]*?)<\/p>/g, (m, lab, txt) => { const a = ptSplit(txt, /^Lulus bila ada/.test(lab)); return a.length < 2 ? m : '<p class="pt-h"><b>' + lab + "</b></p>" + ptUl(a); }); }
 
 function ruleHtml(key) {
   const j = jw() || {};
+  /* Setiap topik satu bahagian bertajuk; angka dalam jadual kecil (label kiri, nilai kanan); selebihnya senarai titik */
+  const sec = (t, inner, src) => '<section class="rs"><h4>' + t + (src ? " <small>" + src + "</small>" : "") + "</h4>" + inner + "</section>";
+  const kv = rows => '<ul class="kv">' + rows.map(r => "<li><span>" + r[0] + "</span><b>" + r[1] + "</b></li>").join("") + "</ul>";
+  const fx = '<p class="fx">gaji pokok × 12 ÷ (313 × 8) × pekali × jam</p>';
+  const ganti = '<ul class="pt"><li>Jika ganti anggota lain: jadual dengan nama anggota yang diganti dan borang penggantian</li></ul>';
+  const lulus = (jadual, lain) => sec("Lulus bila ada", ptUl(["Surat arahan", "Nama dalam " + jadual + ganti].concat(lain)));
+  const WAKTU = [["Hari bekerja", "5–9 malam"], ["Sabtu", "9 pagi–1 tengah hari"], ["Ahad dan kelepasan am", "KK Ampang sahaja, 9 pagi–1 tengah hari"]];
   let body;
-  if (key === "elm") body = "<p><b>Kiraan:</b> gaji pokok × 12 ÷ (313 × 8) × pekali × jam. Siang 6 pagi–10 malam, malam 10 malam–6 pagi.</p>" +
-    "<p><b>Pekali siang / malam:</b> hari bekerja 1.125 / 1.25 · hari rehat 1.25 / 1.5 · kelepasan am 1.75 / 2. Kecemasan: 1.5 hingga 2.</p>" +
-    "<p><b>Lulus bila ada:</b> surat arahan, nama dalam jadual OT (atau jika menggantikan anggota lain: jadual dengan nama anggota yang diganti dan borang penggantian), thumbprint lengkap, dan surat pengesahan jika OT melebihi 8 jam. Masa dibundar ke 15 minit; 1 jam rehat ditolak bagi setiap 8 jam.</p>" +
-    "<p><b>Ikut garis panduan ELM JPA (SSPA):</b> had tuntutan sebulan 1/3 gaji pokok; lebih daripada itu perlu kelulusan pegawai P&amp;P Gred 12 ke atas. Pegawai yang menanggung kerja: 2 jam 15 minit ditolak daripada OT pada hari bekerja biasa. Pegawai syif (waktu bekerja bukan pejabat): ELM hanya bila melebihi 45 jam seminggu atau purata 45 jam seminggu bagi 4 minggu berturutan. 9 jam OT = 1 hari cuti gantian.</p>";
-  else if (key === "elmeh") body = "<p><b>Siapa:</b> anggota Kumpulan Pelaksana (PPP, jururawat, PPF, JTMP, Juru X-Ray, PPK, PKA, PT, pemandu dan lain-lain) yang bertugas extended hours di KK Ampang atau KK Kajang. Pegawai Perubatan, Pegawai Farmasi dan Juru X-Ray (P&amp;P) tuntut Elaun Lokum, bukan OT.</p>" +
-    "<p><b>Kiraan sama seperti OT:</b> gaji pokok × 12 ÷ (313 × 8) × pekali × jam. Hari bekerja (5–9 malam) pekali 1.125; Sabtu dan Ahad (hari rehat) 1.25; kelepasan am 1.75 dengan bayaran minimum 2 jam.</p>" +
-    "<p><b>Waktu operasi (Surat Edaran KKM 10 Dis 2025):</b> hari bekerja 5–9 malam, Sabtu 9 pagi–1 tengah hari. Ahad dan kelepasan am: KK Ampang sahaja, 9 pagi–1 tengah hari. Masa di luar waktu ini diberi amaran supaya disemak dengan surat arahan.</p>" +
-    "<p><b>Had 1/3 gaji pokok</b> dikira bersama OT biasa dalam bulan yang sama, kerana kedua-duanya ELM.</p>" +
-    "<p><b>Lulus bila ada:</b> surat arahan, nama dalam jadual extended hours (atau jika menggantikan anggota lain: jadual dengan nama anggota yang diganti dan borang penggantian), thumbprint lengkap, dan salinan penyata gaji.</p>";
-  else if (key === "etap") body = "<p><b>Kadar ETAP mulai 1 Okt 2025</b> (" + (j.etap === "pakar" ? "pakar" : "pegawai") + "). Panggilan aktif hanya untuk hospital dan institusi perubatan, jadi tidak dibuka untuk KK.</p>" +
-    "<p><b>Lulus bila ada:</b> surat arahan, nama dalam jadual on-call (atau jika menggantikan anggota lain: jadual dengan nama anggota yang diganti dan borang penggantian), tidak bercuti atau MC, dan bukti thumbprint bagi setiap tarikh. Jarak rumah disahkan sekali sahaja.</p>";
-  else if (key === "lokum") body = "<p><b>Layak:</b> Pegawai Perubatan, Pegawai Farmasi dan Juru X-Ray (P&amp;P) yang bertugas extended hours di KK yang diwartakan. Dalam PKD HL: KK Ampang dan KK Kajang.</p>" +
-    "<p><b>Kadar (JPA, Lampiran SR.8.1.2 A68):</b> Pegawai Perubatan RM80 sejam; Pegawai Farmasi dan Juru X-Ray (P&amp;P) RM25 sejam.</p>" +
-    "<p><b>Waktu operasi (Surat Edaran KKM 10 Dis 2025):</b> hari bekerja 5–9 malam, Sabtu 9 pagi–1 tengah hari. Ahad dan kelepasan am: KK Ampang (KK pasca projek rintis STAR) buka 9 pagi–1 tengah hari; KK Kajang tiada extended hours. Hanya jam dalam waktu operasi dikira.</p>" +
-    "<p><b>Lulus bila ada:</b> surat arahan, nama dalam jadual extended hours (atau jika menggantikan anggota lain: jadual dengan nama anggota yang diganti dan borang penggantian), dan thumbprint lengkap.</p>";
-  else body = "<p><b>Belum disahkan:</b> kadar dan syarat Elaun Bersedia Atas Panggilan di KK dan KD. Isi kadar dalam Tetapan bila dapat pengesahan Unit Kewangan.</p>";
-  if (THUMB_MOD[key]) body += "<p><b>Thumbprint lewat / keluar awal:</b> tick <i>Ada lewat / keluar awal</i>, kemudian tick sebab (boleh lebih daripada satu) dan julat minit; OT ditolak ikut julat itu (masa dibundar ke 15 minit). " +
-    (key === "lokum" ? "" : "Lewat masuk kerja hakiki: OT bermula selepas staf cukupkan tempoh bekerja sehari (waktu hakiki tamat + minit lewat); masuk selepas 9.00 pagi, OT bermula 6.00 petang (Soalan Lazim Waktu Bekerja Fleksi). ") +
-    "Thumbprint tanpa rekod langsung kekal belum lengkap.</p>";
-  return '<details class="rule adv"><summary>Cara kira dan syarat lulus</summary>' + ptRule(body) + "</details>";
+  if (key === "elm") body =
+    sec("Kiraan", fx + ptUl(["<b>Siang:</b> 6 pagi–10 malam", "<b>Malam:</b> 10 malam–6 pagi", "Masa dibundar ke 15 minit", "1 jam rehat ditolak bagi setiap 8 jam"])) +
+    sec("Pekali", kv([["Hari bekerja", "1.125 / 1.25"], ["Hari rehat", "1.25 / 1.5"], ["Kelepasan am", "1.75 / 2"], ["Kecemasan", "1.5 hingga 2"]]), "siang / malam") +
+    lulus("jadual OT", ["Thumbprint lengkap", "Surat pengesahan jika OT melebihi 8 jam"]) +
+    sec("Garis panduan ELM JPA (SSPA)", ptUl(["<b>Had sebulan:</b> 1/3 gaji pokok", "<b>Lebih daripada had:</b> perlu kelulusan pegawai P&amp;P Gred 12 ke atas",
+      "<b>Pegawai yang menanggung kerja:</b> 2 jam 15 minit ditolak daripada OT pada hari bekerja biasa",
+      "<b>Pegawai syif</b> (waktu bekerja bukan pejabat): ELM hanya bila melebihi 45 jam seminggu, atau purata 45 jam seminggu bagi 4 minggu berturutan",
+      "9 jam OT = 1 hari cuti gantian"]));
+  else if (key === "elmeh") body =
+    sec("Siapa", ptUl(["Anggota Kumpulan Pelaksana yang bertugas extended hours di KK Ampang atau KK Kajang" + '<ul class="pt"><li>PPP, jururawat, PPF, JTMP, Juru X-Ray, PPK, PKA, PT, pemandu dan lain-lain</li></ul>',
+      "Pegawai Perubatan, Pegawai Farmasi dan Juru X-Ray (P&amp;P): tuntut Elaun Lokum, bukan OT"])) +
+    sec("Kiraan", fx + kv([["Hari bekerja (5–9 malam)", "pekali 1.125"], ["Sabtu dan Ahad (hari rehat)", "pekali 1.25"], ["Kelepasan am", "pekali 1.75"]]) + ptUl(["Kelepasan am: bayaran minimum 2 jam"]), "sama seperti OT") +
+    sec("Waktu operasi", kv(WAKTU) + ptUl(["Masa di luar waktu ini diberi amaran supaya disemak dengan surat arahan"]), "Surat Edaran KKM 10 Dis 2025") +
+    sec("Had 1/3 gaji pokok", ptUl(["Dikira bersama OT biasa dalam bulan yang sama, kerana kedua-duanya ELM"])) +
+    lulus("jadual extended hours", ["Thumbprint lengkap", "Salinan penyata gaji"]);
+  else if (key === "etap") body =
+    sec("Kadar", ptUl(["Kadar ETAP mulai 1 Okt 2025 (" + (j.etap === "pakar" ? "pakar" : "pegawai") + ")", "Panggilan aktif hanya untuk hospital dan institusi perubatan, jadi tidak dibuka untuk KK"])) +
+    lulus("jadual on-call", ["Tidak bercuti atau MC", "Bukti thumbprint bagi setiap tarikh", "Jarak rumah disahkan sekali sahaja"]);
+  else if (key === "lokum") body =
+    sec("Layak", ptUl(["Pegawai Perubatan, Pegawai Farmasi dan Juru X-Ray (P&amp;P) yang bertugas extended hours di KK yang diwartakan", "Dalam PKD HL: KK Ampang dan KK Kajang"])) +
+    sec("Kadar sejam", kv([["Pegawai Perubatan", "RM80"], ["Pegawai Farmasi dan Juru X-Ray (P&amp;P)", "RM25"]]), "JPA, Lampiran SR.8.1.2 A68") +
+    sec("Waktu operasi", kv(WAKTU) + ptUl(["KK Ampang ialah KK pasca projek rintis STAR", "KK Kajang: tiada extended hours pada Ahad dan kelepasan am", "Hanya jam dalam waktu operasi dikira"]), "Surat Edaran KKM 10 Dis 2025") +
+    lulus("jadual extended hours", ["Thumbprint lengkap"]);
+  else body = sec("Belum disahkan", ptUl(["Kadar dan syarat Elaun Bersedia Atas Panggilan di KK dan KD", "Isi kadar dalam Tetapan bila dapat pengesahan Unit Kewangan"]));
+  if (THUMB_MOD[key]) body += sec("Thumbprint lewat / keluar awal", ptUl(["Tick <i>Ada lewat / keluar awal</i>", "Tick sebab (boleh lebih daripada satu) dan julat minit", "OT ditolak ikut julat itu (masa dibundar ke 15 minit)"]
+    .concat(key === "lokum" ? [] : ["<b>Lewat masuk kerja hakiki:</b> OT bermula selepas staf cukupkan tempoh bekerja sehari (waktu hakiki tamat + minit lewat)", "<b>Masuk selepas 9.00 pagi:</b> OT bermula 6.00 petang (Soalan Lazim Waktu Bekerja Fleksi)"])
+    .concat(["Thumbprint tanpa rekod langsung kekal belum lengkap"])));
+  return '<details class="rule adv"><summary>Cara kira dan syarat lulus</summary><div class="rs-g">' + body + "</div></details>";
 }
 
 function resultHtml(key) {
