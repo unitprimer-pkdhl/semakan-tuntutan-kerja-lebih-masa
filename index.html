@@ -935,6 +935,10 @@ ul.panduan { color: var(--muted); font-size: 0.78rem; }
 .kv b { flex: 0 1 auto; max-width: 58%; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .kv + .pt { margin-top: 8px; }
 @media (min-width: 900px) { .rule .rs-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rule .rs:nth-child(2) { border-top: 0; padding-top: 6px; } }
+
+/* ==== Kotak putih (Dis 2026): kad dan medan isian putih bersih, bukan krim. Tema gelap tidak berubah. ==== */
+:root { --surface: #ffffff; }
+input, select, textarea, .comp.tint input, .comp.tint select { background: var(--surface); }
 </style>
 </head>
 <body>
