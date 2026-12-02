@@ -406,6 +406,13 @@ ul.panduan { color: var(--muted); font-size: 0.78rem; }
 .mod-panduan { font-style: normal; }
 .mod-panduan > b { display: block; color: var(--fg); font-size: 0.9rem; }
 .sheet-help .pt { margin: 0; }
+/* Petunjuk simbol senarai dokumen: jelas sebagai petunjuk, bukan kotak untuk ditekan. Simbol kecil dan kelabu, dalam jalur berlabel, betul-betul di atas senarai */
+.dr-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; margin: 4px 0 12px; padding: 8px 11px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 0.72rem; line-height: 1.3; }
+.dr-legend .pk { flex: 0 0 100%; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dr-legend span { gap: 6px; }
+.dr-legend .cb, .dr-legend .cb-auto { width: 11px; height: 11px; border-width: 1.5px; border-color: var(--muted); background: none; pointer-events: none; }
+.dr-legend .cb { border-radius: 3px; }
+.dr-legend .cb:hover { background: none; }
 </style>
 </head>
 <body>
@@ -466,9 +473,10 @@ ul.panduan { color: var(--muted); font-size: 0.78rem; }
   </section>
 
   <section class="panel" id="step4">
-    <div class="step-h"><span class="num">4</span><div><h2>Dokumen wajib dilampirkan</h2><p class="dr-legend"><span><i class="cb"></i>Tekan bila dokumen dah ada</span><span><i class="cb opt"></i>Jika berkenaan sahaja</span><span><i class="cb-auto"></i>Tanda dalam kad perjalanan di atas</span></p></div></div>
+    <div class="step-h"><span class="num">4</span><div><h2>Dokumen wajib dilampirkan</h2></div></div>
     <details class="dr-borang" id="borangBox"><summary>Borang &amp; pautan untuk dimuat turun <span class="dr-bn">3</span></summary><ul id="borangList"></ul></details>
     <p id="docDone" class="pill" style="display:inline-block;margin:0 0 10px"></p>
+    <div class="dr-legend" role="note"><b class="pk">Petunjuk simbol</b><span><i class="cb"></i>Tekan sendiri bila dokumen ada</span><span><i class="cb opt"></i>Jika berkenaan sahaja</span><span><i class="cb-auto"></i>Ikut tanda dalam kad perjalanan (bukan di sini)</span></div>
     <div id="docs"></div>
     <ul class="pt dr-foot"><li>Disusun untuk KK dan PKD Hulu Langat.</li><li><b>Perjalanan dalam negeri:</b> diisi melalui HRMIS.</li><li><b>Perjalanan luar negeri:</b> guna borang WP1.4.</li><li><b>OT / on-call / EH:</b> guna borang manual (tab Tuntutan OT &amp; Elaun).</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li></ul>
   </section>

@@ -935,6 +935,13 @@ ul.panduan { color: var(--muted); font-size: 0.78rem; }
 .kv b { flex: 0 1 auto; max-width: 58%; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .kv + .pt { margin-top: 8px; }
 @media (min-width: 900px) { .rule .rs-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rule .rs:nth-child(2) { border-top: 0; padding-top: 6px; } }
+/* Petunjuk simbol senarai dokumen: jelas sebagai petunjuk, bukan kotak untuk ditekan. Simbol kecil dan kelabu, dalam jalur berlabel, betul-betul di atas senarai */
+.dr-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; margin: 4px 0 12px; padding: 8px 11px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 0.72rem; line-height: 1.3; }
+.dr-legend .pk { flex: 0 0 100%; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dr-legend span { gap: 6px; }
+.dr-legend .cb, .dr-legend .cb-auto { width: 11px; height: 11px; border-width: 1.5px; border-color: var(--muted); background: none; pointer-events: none; }
+.dr-legend .cb { border-radius: 3px; }
+.dr-legend .cb:hover { background: none; }
 </style>
 </head>
 <body>
@@ -2452,7 +2459,7 @@ function renderDocRef() {
     (g ? (G.length > 1 ? '<div class="dr-tabs" role="group" aria-label="Jenis tuntutan">' + G.map(x => { const n = bad(x);
           return '<button type="button" data-tab="' + (x.k === gk ? cur : x.tab) + '" aria-pressed="' + (x === g) + '">' + esc(x.short) + (n ? '<span class="dr-n">' + n + "</span>" : "") + "</button>"; }).join("") + "</div>" : "") +
         '<div class="dr-gh">' + esc(g.nm) + '</div><p class="dr-src"><b>Asas:</b> ' + esc(g.src) + (g.cara ? '<br><b>Borang:</b> ' + esc(g.cara) : "") + "</p>" +
-        '<p class="dr-legend"><span><i class="cb"></i>Tekan bila dokumen dah ada</span><span><i class="cb opt"></i>Jika berkenaan sahaja</span><span><i class="cb-auto"></i>Tanda dalam jadual tarikh di atas</span></p>' + borangHtml(g) +
+        borangHtml(g) + '<div class="dr-legend" role="note"><b class="pk">Petunjuk simbol</b><span><i class="cb"></i>Tekan sendiri bila dokumen ada</span><span><i class="cb opt"></i>Jika berkenaan sahaja</span><span><i class="cb-auto"></i>Ikut tanda dalam jadual tarikh (bukan di sini)</span></div>' +
         (g.has ? (() => {
           const evs = (g.k === "ot" ? ["elm", "elmeh"] : [g.k]).filter(k => mods().indexOf(k) >= 0).map(evalModule).filter(e => e.days.length);
           const isu = evs.reduce((t, e) => t + e.days.filter(x => x.k.length).length, 0);
