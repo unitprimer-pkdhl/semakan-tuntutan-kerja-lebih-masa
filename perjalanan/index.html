@@ -446,6 +446,34 @@ details.dr-lain > summary::after, details.dr-nota > summary::after { content: "�
 details.dr-lain[open] > summary::after, details.dr-nota[open] > summary::after { content: "▴"; }
 details.dr-lain p { margin: 2px 0 4px; line-height: 1.45; }
 details.dr-nota .dr-foot.pt, details.dr-nota .dr-src { border-top: 0; margin-top: 2px; padding-top: 2px; }
+
+/* ==== Senarai dokumen v3 (Dis 2026): satu jenis kotak tanda sahaja, bar kemajuan, tajuk pendek tanpa nombor,
+   pautan sebagai teks kecil, borang dan nota disatukan di bawah sebagai pautan senyap. ==== */
+.dk-prog { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.dk-prog b { color: var(--fg); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.dk-prog i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.dk-prog u { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .25s; }
+.dk-prog.full, .dk-prog.full b { color: var(--ok); }
+#docs .dr-sec, .docref .dr-sec { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); display: block; }
+#docs .dr-sec::after, .docref .dr-sec::after { content: none; }
+#docs .dk-prog + .dr-sec, .docref .dk-prog + .dr-sec { margin-top: 0; }
+.dr-sec small { display: block; margin: 1px 0 0; font-size: 0.72rem; font-weight: 400; color: var(--muted); }
+.dk { padding: 10px 12px; gap: 12px; }
+.dk-t b { font-weight: 500; font-size: 0.92rem; }
+.dk .cb.opt { border-style: solid; border-color: var(--accent); }
+.dk.on { background: var(--ok-soft); }
+.dk.on .dk-t b { color: var(--fg); }
+.dk-go { display: none; }
+button.dk .dk-s.bad::after { content: " ›"; }
+.dk-l { padding: 0 12px 9px 46px; margin-top: -7px; gap: 2px 14px; }
+.dk-l .dr-link, .docref .dk-l .dr-link { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: 0.74rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+details.dr-borang, .docref details.dr-borang { margin: 8px 0 0; border: 0; background: none; font-size: 0.78rem; }
+details.dr-borang > summary, .docref details.dr-borang > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+details.dr-borang > summary::-webkit-details-marker { display: none; }
+details.dr-borang > summary::after { content: "▾"; font-size: 0.74rem; }
+details.dr-borang[open] > summary::after { content: "▴"; }
+details.dr-borang .dr-bn, .docref details.dr-borang .dr-bn { display: none; }
+details.dr-borang ul, .docref details.dr-borang ul { padding: 2px 0 6px; }
 </style>
 </head>
 <body>
@@ -507,9 +535,9 @@ details.dr-nota .dr-foot.pt, details.dr-nota .dr-src { border-top: 0; margin-top
 
   <section class="panel" id="step4">
     <div class="step-h"><span class="num">4</span><div><h2>Dokumen wajib dilampirkan</h2></div></div>
-    <details class="dr-borang" id="borangBox"><summary>Borang &amp; pautan untuk dimuat turun <span class="dr-bn">3</span></summary><ul id="borangList"></ul></details>
     <p id="docDone" class="pill" style="display:inline-block;margin:0 0 10px"></p>
     <div id="docs"></div>
+    <details class="dr-borang" id="borangBox"><summary>Borang &amp; pautan muat turun <span class="dr-bn">3</span></summary><ul id="borangList"></ul></details>
     <details class="dr-nota"><summary>Nota penghantaran</summary><ul class="pt dr-foot"><li>Disusun untuk KK dan PKD Hulu Langat.</li><li><b>Perjalanan dalam negeri:</b> diisi melalui HRMIS.</li><li><b>Perjalanan luar negeri:</b> guna borang WP1.4.</li><li><b>OT / on-call / EH:</b> guna borang manual (tab Tuntutan OT &amp; Elaun).</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li></ul></details>
   </section>
 
@@ -856,12 +884,14 @@ function susunDok(L) {
   const v = L.map((i, n) => ({ i, n })).filter(o => !o.i.na);
   return { rasmi: v.filter(o => !o.i.pkd), pkd: v.filter(o => o.i.pkd), tak: L.filter(i => i.na) };
 }
+const progDok = (a) => { const w = a.filter(o => !(o.i.s[0] === "opt")), d = w.filter(o => o.i.s[0] === "ok").length; return w.length ? '<div class="dk-prog' + (d === w.length ? " full" : "") + '"><span><b>' + d + " / " + w.length + '</b> dokumen sedia</span><i><u style="width:' + Math.round(d / w.length * 100) + '%"></u></i></div>' : ""; };
+const PENDEK = { borang: "Borang tuntutan perjalanan (cetakan HRMIS)", hadir: "Thumbprint EH / KK", gaji: "Slip gaji bulan tuntutan", bank: "Penyata akaun bank" };
 function renderDocs(A) {
   const L = docItems(A), has = A.ev.length > 0;
   const belum = has ? L.filter(i => !i.na && i.s && (i.s[0] === "bad" || i.s[0] === "man")).length : 0;
   const li = (i, n, no) => {
     const on = !!(i.s && i.s[0] === "ok");
-    const nama = '<span class="dk-t"><b><i class="dk-no">' + no + ".</i>" + esc(i.t) + "</b>" + (i.c && i.tk && !on ? "<em>" + esc(i.c) + "</em>" : "") + "</span>";
+    const nama = '<span class="dk-t"><b>' + esc(PENDEK[i.id] || i.sh || (i.t.indexOf("arahan bertugas") > 0 ? "Surat arahan bertugas" : i.t)) + "</b>" + (i.c && i.tk && !on ? "<em>" + esc(i.c) + "</em>" : "") + "</span>";
     let baris;
     if (i.tk) baris = '<button type="button" class="dk' + (i.on ? " on" : "") + '" data-sedia="' + i.id + '" role="checkbox" aria-checked="' + !!i.on + '" aria-label="' + esc(i.t) + '" title="' + (i.on ? "Sedia. Tekan untuk buang tanda" : "Tekan bila dokumen sudah sedia") + '">' +
       '<span class="cb' + (i.on ? " on" : "") + (i.opt ? " opt" : "") + '">' + CHK + "</span>" + nama + "</button>";
@@ -874,14 +904,14 @@ function renderDocs(A) {
   aktif.forEach((o, k) => { o.no = k + 1; });
   const tekan = aktif.filter(o => o.i.tk), ikut = aktif.filter(o => !o.i.tk);
   const ol = a => '<ol class="dl">' + a.map(o => li(o.i, o.n, o.no)).join("") + "</ol>";
-  $("docs").innerHTML =
-    (tekan.length ? '<p class="dr-sec">Tekan bila dokumen dah ada</p>' + ol(tekan) : "") +
-    (ikut.length ? '<p class="dr-sec">Tanda dalam kad perjalanan <small>tekan untuk ke sana</small></p>' + ol(ikut) : "") +
+  $("docs").innerHTML = progDok(aktif) +
+    (tekan.length ? '<p class="dr-sec">Tekan kotak bila dokumen dah ada</p>' + ol(tekan) : "") +
+    (ikut.length ? '<p class="dr-sec">Ikut kad perjalanan<small>Ditanda di sana, bukan di sini. Tekan untuk ke sana.</small></p>' + ol(ikut) : "") +
     (nanti.length + S.tak.length ? '<details class="dr-lain"><summary>' + (nanti.length + S.tak.length) + " dokumen lain muncul bila berkenaan</summary>" +
       (nanti.length ? "<p><b>Selepas perjalanan ditambah:</b> " + nanti.map(o => esc(o.i.sh || o.i.t)).join(", ") + ".</p>" : "") +
       (S.tak.length ? "<p><b>Bila berkenaan dalam kad perjalanan:</b> " + S.tak.map(i => esc(i.sh || i.t)).join(", ") + ".</p>" : "") + "</details>" : "");
   const p = $("docDone");
-  p.hidden = !has;
+  p.hidden = !has || belum > 0;
   if (has) { p.className = "pill " + (belum ? "warn" : A.bad ? "warn" : "ok"); p.textContent = belum ? belum + " dokumen belum lengkap →" : A.bad ? "✓ Dokumen ditanda. Masih ada perjalanan belum lengkap →" : "✓ Semua dokumen lengkap. Sedia untuk dihantar."; p.dataset.act = belum || A.bad ? "cari" : ""; }
 }
 function renderBorang() {

@@ -975,6 +975,34 @@ details.dr-lain > summary::after, details.dr-nota > summary::after { content: "�
 details.dr-lain[open] > summary::after, details.dr-nota[open] > summary::after { content: "▴"; }
 details.dr-lain p { margin: 2px 0 4px; line-height: 1.45; }
 details.dr-nota .dr-foot.pt, details.dr-nota .dr-src { border-top: 0; margin-top: 2px; padding-top: 2px; }
+
+/* ==== Senarai dokumen v3 (Dis 2026): satu jenis kotak tanda sahaja, bar kemajuan, tajuk pendek tanpa nombor,
+   pautan sebagai teks kecil, borang dan nota disatukan di bawah sebagai pautan senyap. ==== */
+.dk-prog { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.dk-prog b { color: var(--fg); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.dk-prog i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.dk-prog u { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .25s; }
+.dk-prog.full, .dk-prog.full b { color: var(--ok); }
+#docs .dr-sec, .docref .dr-sec { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); display: block; }
+#docs .dr-sec::after, .docref .dr-sec::after { content: none; }
+#docs .dk-prog + .dr-sec, .docref .dk-prog + .dr-sec { margin-top: 0; }
+.dr-sec small { display: block; margin: 1px 0 0; font-size: 0.72rem; font-weight: 400; color: var(--muted); }
+.dk { padding: 10px 12px; gap: 12px; }
+.dk-t b { font-weight: 500; font-size: 0.92rem; }
+.dk .cb.opt { border-style: solid; border-color: var(--accent); }
+.dk.on { background: var(--ok-soft); }
+.dk.on .dk-t b { color: var(--fg); }
+.dk-go { display: none; }
+button.dk .dk-s.bad::after { content: " ›"; }
+.dk-l { padding: 0 12px 9px 46px; margin-top: -7px; gap: 2px 14px; }
+.dk-l .dr-link, .docref .dk-l .dr-link { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: 0.74rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+details.dr-borang, .docref details.dr-borang { margin: 8px 0 0; border: 0; background: none; font-size: 0.78rem; }
+details.dr-borang > summary, .docref details.dr-borang > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+details.dr-borang > summary::-webkit-details-marker { display: none; }
+details.dr-borang > summary::after { content: "▾"; font-size: 0.74rem; }
+details.dr-borang[open] > summary::after { content: "▴"; }
+details.dr-borang .dr-bn, .docref details.dr-borang .dr-bn { display: none; }
+details.dr-borang ul, .docref details.dr-borang ul { padding: 2px 0 6px; }
 </style>
 </head>
 <body>
@@ -2446,7 +2474,7 @@ function borangHtml(g) {
   if (g.k === "ot") L.push(BORANG.myppsm);
   const tiada = g.L.filter(i => !i.bo && /borang/i.test(i.sh)).map(i => i.sh);
   if (!L.length && !tiada.length) return "";
-  return '<details class="dr-borang"><summary>Borang &amp; pautan untuk dimuat turun <span class="dr-bn">' + L.length + "</span></summary><ul>" +
+  return '<details class="dr-borang"><summary>Borang &amp; pautan muat turun <span class="dr-bn">' + L.length + "</span></summary><ul>" +
     L.map(b => '<li><a href="' + b.u + '" target="_blank" rel="noopener">' + esc(b.t) + ' ↗</a><small>' + esc(b.n) + "</small></li>").join("") +
     tiada.map(t => "<li><b>" + esc(t) + "</b><small>Format Unit Kewangan PKD. Dapatkan daripada Unit Kewangan atau penyelia.</small></li>").join("") +
     "</ul></details>";
@@ -2456,15 +2484,16 @@ function susunDok(L) {
   const v = L.map((i, n) => ({ i, n })).filter(o => o.i.app !== false);
   return { rasmi: v.filter(o => !o.i.pkd), pkd: v.filter(o => o.i.pkd), tak: L.filter(i => i.app === false) };
 }
+const progDok = (a) => { const w = a.filter(o => !(o.i.s[0] === "opt")), d = w.filter(o => o.i.s[0] === "ok").length; return w.length ? '<div class="dk-prog' + (d === w.length ? " full" : "") + '"><span><b>' + d + " / " + w.length + '</b> dokumen sedia</span><i><u style="width:' + Math.round(d / w.length * 100) + '%"></u></i></div>' : ""; };
 function senaraiDok(g, li) {
   const S = susunDok(g.L), seq = S.rasmi.concat(S.pkd);
   const aktif = seq.filter(o => o.i.s), nanti = seq.filter(o => !o.i.s);
   aktif.forEach((o, k) => { o.no = k + 1; });
   const tekan = aktif.filter(o => o.i.tk), ikut = aktif.filter(o => !o.i.tk);
   const ol = a => '<ol class="dl">' + a.map(o => li(o.i, o.n, o.no)).join("") + "</ol>";
-  return '<div class="dr-list">' +
-    (tekan.length ? '<p class="dr-sec">Tekan bila dokumen dah ada</p>' + ol(tekan) : "") +
-    (ikut.length ? '<p class="dr-sec">Tanda dalam jadual tarikh <small>tekan untuk ke sana</small></p>' + ol(ikut) : "") + "</div>" +
+  return '<div class="dr-list">' + progDok(aktif) +
+    (tekan.length ? '<p class="dr-sec">Tekan kotak bila dokumen dah ada</p>' + ol(tekan) : "") +
+    (ikut.length ? '<p class="dr-sec">Ikut jadual tarikh<small>Ditanda di sana, bukan di sini. Tekan untuk ke sana.</small></p>' + ol(ikut) : "") + "</div>" +
     (nanti.length + S.tak.length ? '<details class="dr-lain"><summary>' + (nanti.length + S.tak.length) + " dokumen lain muncul bila berkenaan</summary>" +
       (nanti.length ? "<p><b>Selepas tarikh diisi:</b> " + nanti.map(o => esc(o.i.sh)).join(", ") + ".</p>" : "") +
       (S.tak.length ? "<p><b>Tidak perlu bulan ini:</b> " + S.tak.map(i => esc(i.sh)).join(", ") + ".</p>" : "") + "</details>" : "");
@@ -2484,7 +2513,7 @@ function renderDocRef() {
   const bad = x => x.has ? x.L.filter(i => i.app !== false && i.s && (i.s[0] === "bad" || (i.tk && i.s[0] === "man"))).length : 0;
   const li = (i, n, no) => {
     const on = !!(i.s && i.s[0] === "ok");
-    const nama = '<span class="dk-t"><b><i class="dk-no">' + no + ".</i>" + esc(i.sh) + "</b>" + (i.c && (i.tk || i.s[2] === "?") && !on ? "<em>" + esc(i.c) + "</em>" : "") + "</span>";
+    const nama = '<span class="dk-t"><b>' + esc(i.sh) + "</b>" + (i.c && (i.tk || i.s[2] === "?") && !on ? "<em>" + esc(i.c) + "</em>" : "") + "</span>";
     let baris;
     if (i.tk) baris = '<button type="button" class="dk' + (on ? " on" : "") + '" data-sedia="' + i.tk + '" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(i.sh) + '" title="' + (on ? "Sedia. Tekan untuk buang tanda" : "Tekan bila dokumen sudah sedia") + '">' +
       '<span class="cb' + (on ? " on" : "") + (i.s[0] === "opt" ? " opt" : "") + '">' + CHK + "</span>" + nama + "</button>";
@@ -2500,20 +2529,19 @@ function renderDocRef() {
     (g ? (G.length > 1 ? '<div class="dr-tabs" role="group" aria-label="Jenis tuntutan">' + G.map(x => { const n = bad(x);
           return '<button type="button" data-tab="' + (x.k === gk ? cur : x.tab) + '" aria-pressed="' + (x === g) + '">' + esc(x.short) + (n ? '<span class="dr-n">' + n + "</span>" : "") + "</button>"; }).join("") + "</div>" : "") +
         '<div class="dr-gh">' + esc(g.nm) + "</div>" +
-        borangHtml(g) +
         (g.has ? (() => {
           const evs = (g.k === "ot" ? ["elm", "elmeh"] : [g.k]).filter(k => mods().indexOf(k) >= 0).map(evalModule).filter(e => e.days.length);
           const isu = evs.reduce((t, e) => t + e.days.filter(x => x.k.length).length, 0);
           const lain = evs.filter(e => e.v.cls === "bad").map(e => e.v.why[0]).filter(Boolean)[0];
-          if (bad(g)) return '<p class="dr-done">' + bad(g) + " dokumen belum lengkap.</p>";
+          if (bad(g)) return "";
           if (isu) return '<p class="dr-done">✓ Semua dokumen ditanda. Masih ada ' + isu + " tarikh perlu tindakan dalam jadual.</p>";
           if (lain) return '<p class="dr-done">✓ Semua dokumen ditanda. Belum lengkap: ' + esc(lain) + ". Lihat Keputusan akhir.</p>";
           return '<p class="dr-done ok">✓ Semua dokumen lengkap. Sedia untuk dihantar.</p>';
         })() : "") +
-        senaraiDok(g, li)
+        senaraiDok(g, li) + borangHtml(g)
       : '<p class="dr-sub">Pilih jawatan dalam Langkah 1 untuk lihat dokumen yang perlu dilampirkan.</p>') +
     '<details class="dr-nota"><summary>Asas dan nota penghantaran</summary>' + (g ? '<p class="dr-src"><b>Asas:</b> ' + esc(g.src) + (g.cara ? '<br><b>Borang:</b> ' + esc(g.cara) : "") + "</p>" : "") +
-    '<ul class="pt dr-foot"><li>Lampirkan ikut turutan nombor.</li><li>Untuk KK dan PKD Hulu Langat, bukan hospital (tiada panggilan aktif atau roster BIKWSP).</li><li>Tuntutan perjalanan sahaja diisi melalui HRMIS.</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li><li>Hantar ikut tarikh akhir Unit Kewangan PKD.</li></ul></details>';
+    '<ul class="pt dr-foot"><li>Untuk KK dan PKD Hulu Langat, bukan hospital (tiada panggilan aktif atau roster BIKWSP).</li><li>Tuntutan perjalanan sahaja diisi melalui HRMIS.</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li><li>Hantar ikut tarikh akhir Unit Kewangan PKD.</li></ul></details>';
   if (box._h !== html) { box._h = html; box.innerHTML = html; }
 }
 function renderOverview() {
