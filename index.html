@@ -942,6 +942,39 @@ ul.panduan { color: var(--muted); font-size: 0.78rem; }
 .dr-legend .cb, .dr-legend .cb-auto { width: 11px; height: 11px; border-width: 1.5px; border-color: var(--muted); background: none; pointer-events: none; }
 .dr-legend .cb { border-radius: 3px; }
 .dr-legend .cb:hover { background: none; }
+/* ==== Senarai dokumen padat (Dis 2026): dibahagi ikut TINDAKAN, bukan ikut simbol.
+   "Tekan bila dokumen dah ada" = baris yang seluruhnya boleh ditekan, dengan kotak tanda.
+   "Tanda dalam jadual / kad" = baris status sahaja (0/5 atau ✓); tekan untuk dibawa ke tempat menanda.
+   Dokumen yang belum berkenaan diringkaskan jadi satu baris. Tiada petunjuk simbol diperlukan. ==== */
+.dl { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.docref ol.dl, .dl { counter-reset: none; }
+.docref .dl li, .dl li { display: block; counter-increment: none; margin: 0; opacity: 1; }
+.docref .dl li::before, .dl li::before { content: none; }
+.dl li + li { border-top: 1px solid var(--line); }
+.dk { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 8px 12px; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.dk { cursor: pointer; }
+button.dk:hover { background: var(--accent-soft); }
+.dk .cb { width: 22px; height: 22px; pointer-events: none; }
+.dk-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dk-t b { font-size: 0.88rem; font-weight: 600; line-height: 1.3; color: var(--fg); }
+.dk-t em, .docref .dl li em { display: block; font-style: normal; font-size: 0.72rem; line-height: 1.3; color: var(--muted); }
+.dk-no { font-style: normal; font-weight: 500; color: var(--muted); margin-right: 5px; font-variant-numeric: tabular-nums; }
+.dk.on .dk-t b { font-weight: 500; color: var(--muted); }
+.dk-s { flex: none; min-width: 30px; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dk-s.ok { color: var(--ok); background: var(--ok-soft); }
+.dk-s.bad, .dk-s.man { color: var(--bad); background: var(--bad-soft); }
+.dk-go { flex: none; color: var(--accent); font-weight: 700; font-size: 0.95rem; }
+.dk-l { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 12px 9px 44px; margin-top: -3px; }
+.dk-l .dr-links { margin: 0; }
+.dr-sec small { margin-left: 6px; font-size: 0.7rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+/* Senarai dokumen: nota dan dokumen belum berkenaan dilipat supaya yang perlu ditekan sahaja kelihatan */
+details.dr-lain, details.dr-nota { margin: 8px 0 0; font-size: 0.78rem; color: var(--muted); }
+details.dr-lain > summary, details.dr-nota > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; font-weight: 600; color: var(--muted); }
+details.dr-lain > summary::-webkit-details-marker, details.dr-nota > summary::-webkit-details-marker { display: none; }
+details.dr-lain > summary::after, details.dr-nota > summary::after { content: "▾"; font-size: 0.74rem; }
+details.dr-lain[open] > summary::after, details.dr-nota[open] > summary::after { content: "▴"; }
+details.dr-lain p { margin: 2px 0 4px; line-height: 1.45; }
+details.dr-nota .dr-foot.pt, details.dr-nota .dr-src { border-top: 0; margin-top: 2px; padding-top: 2px; }
 </style>
 </head>
 <body>
@@ -2424,11 +2457,17 @@ function susunDok(L) {
   return { rasmi: v.filter(o => !o.i.pkd), pkd: v.filter(o => o.i.pkd), tak: L.filter(i => i.app === false) };
 }
 function senaraiDok(g, li) {
-  const S = susunDok(g.L), ol = a => "<ol>" + a.map(o => li(o.i, o.n)).join("") + "</ol>", dua = S.rasmi.length && S.pkd.length;
+  const S = susunDok(g.L), seq = S.rasmi.concat(S.pkd);
+  const aktif = seq.filter(o => o.i.s), nanti = seq.filter(o => !o.i.s);
+  aktif.forEach((o, k) => { o.no = k + 1; });
+  const tekan = aktif.filter(o => o.i.tk), ikut = aktif.filter(o => !o.i.tk);
+  const ol = a => '<ol class="dl">' + a.map(o => li(o.i, o.n, o.no)).join("") + "</ol>";
   return '<div class="dr-list">' +
-    (dua ? '<p class="dr-sec">Senarai semak rasmi</p>' : "") + (S.rasmi.length ? ol(S.rasmi) : "") +
-    (dua ? '<p class="dr-sec pkd">Tambahan Unit Kewangan PKD</p>' : "") + (S.pkd.length ? ol(S.pkd) : "") + "</div>" +
-    (S.tak.length ? '<p class="dr-na">Tidak perlu bulan ini: ' + S.tak.map(i => esc(i.sh)).join(", ") + ".</p>" : "");
+    (tekan.length ? '<p class="dr-sec">Tekan bila dokumen dah ada</p>' + ol(tekan) : "") +
+    (ikut.length ? '<p class="dr-sec">Tanda dalam jadual tarikh <small>tekan untuk ke sana</small></p>' + ol(ikut) : "") + "</div>" +
+    (nanti.length + S.tak.length ? '<details class="dr-lain"><summary>' + (nanti.length + S.tak.length) + " dokumen lain muncul bila berkenaan</summary>" +
+      (nanti.length ? "<p><b>Selepas tarikh diisi:</b> " + nanti.map(o => esc(o.i.sh)).join(", ") + ".</p>" : "") +
+      (S.tak.length ? "<p><b>Tidak perlu bulan ini:</b> " + S.tak.map(i => esc(i.sh)).join(", ") + ".</p>" : "") + "</details>" : "");
 }
 let docRefInit = false;
 function renderDocRef() {
@@ -2443,23 +2482,25 @@ function renderDocRef() {
   const g = G.filter(x => x.k === gk)[0] || G[0];
   // Belum = status merah dari jadual, atau dokumen yang belum ditanda Sedia (hanya bila ada tarikh dituntut).
   const bad = x => x.has ? x.L.filter(i => i.app !== false && i.s && (i.s[0] === "bad" || (i.tk && i.s[0] === "man"))).length : 0;
-  const li = (i, n) => {
-    const boleh = i.tk && i.s && i.app !== false, on = !!(i.s && i.s[0] === "ok");
-    const ikon = boleh
-      ? '<button type="button" class="cb' + (on ? " on" : "") + (i.s[0] === "opt" ? " opt" : "") + '" data-sedia="' + i.tk + '" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(i.sh) + '" title="' + (on ? "Sedia. Tekan untuk buang tanda" : "Tekan bila dokumen sudah sedia") + '">' + CHK + "</button>"
-      : '<span class="cb-auto ' + (i.app === false || !i.s ? "na" : i.s[0]) + '" title="Status ikut tanda dalam jadual">' + CHK + "</span>";
-    const kanan = !boleh && i.s && i.app !== false && i.s[0] !== "ok" ? '<span class="ds ' + i.s[0] + '">' + esc(i.s[2]) + "</span>" : "<span></span>";
-    return '<li data-i="' + n + '" class="' + (i.app === false ? "na" : "") + (i.tk ? " tk" : "") + '" title="' + esc(i.d) + '">' + ikon + "<span>" + esc(i.sh) + (i.app === false ? "<em>" + esc(i.naTxt || "tidak perlu bulan ini") + "</em>" : i.c ? "<em>" + esc(i.c) + "</em>" : "") + (i.bo && i.app !== false ? borLink(i.bo) : "") +
-      (!boleh && !i.lj && i.s && i.s[2] === "?" ? '<button type="button" class="dr-ke" data-act="ke-kali">Jawab dalam Langkah 1 ↑</button>' : "") +
-      (!boleh && i.lj && i.s && i.s[0] !== "ok" ? '<button type="button" class="dr-ke" data-act="ke-jadual" data-tab="' + i.lj.tab + '" data-d="' + i.lj.d + '" data-k="' + i.lj.k + '" data-nm="' + esc(i.sh) + '">Tanda dalam jadual tarikh ↑</button>' : "") + "</span>" + kanan + "</li>";
+  const li = (i, n, no) => {
+    const on = !!(i.s && i.s[0] === "ok");
+    const nama = '<span class="dk-t"><b><i class="dk-no">' + no + ".</i>" + esc(i.sh) + "</b>" + (i.c && (i.tk || i.s[2] === "?") && !on ? "<em>" + esc(i.c) + "</em>" : "") + "</span>";
+    let baris;
+    if (i.tk) baris = '<button type="button" class="dk' + (on ? " on" : "") + '" data-sedia="' + i.tk + '" role="checkbox" aria-checked="' + on + '" aria-label="' + esc(i.sh) + '" title="' + (on ? "Sedia. Tekan untuk buang tanda" : "Tekan bila dokumen sudah sedia") + '">' +
+      '<span class="cb' + (on ? " on" : "") + (i.s[0] === "opt" ? " opt" : "") + '">' + CHK + "</span>" + nama + "</button>";
+    else if (on) baris = '<div class="dk">' + nama + '<span class="dk-s ok">✓</span></div>';
+    else if (i.lj) baris = '<button type="button" class="dk" data-act="ke-jadual" data-tab="' + i.lj.tab + '" data-d="' + i.lj.d + '" data-k="' + i.lj.k + '" data-nm="' + esc(i.sh) + '" title="Tanda dalam jadual tarikh">' + nama + '<span class="dk-s ' + i.s[0] + '">' + esc(i.s[2] || "") + '</span><span class="dk-go" aria-hidden="true">↑</span></button>';
+    else if (i.s[2] === "?") baris = '<button type="button" class="dk" data-act="ke-kali" title="Jawab dalam Langkah 1">' + nama + '<span class="dk-s bad">Langkah 1</span><span class="dk-go" aria-hidden="true">↑</span></button>';
+    else baris = '<div class="dk">' + nama + '<span class="dk-s ' + i.s[0] + '">' + esc(i.s[2] || "") + "</span></div>";
+    return '<li data-i="' + n + '" title="' + esc(i.d) + '">' + baris + (i.bo ? '<div class="dk-l">' + borLink(i.bo) + "</div>" : "") + "</li>";
   };
   let badge = "";
   if (G.some(x => x.has)) { const n = G.reduce((t, x) => t + bad(x), 0); badge = n ? '<span class="dr-badge bad">' + n + " belum</span>" : '<span class="dr-badge ok">Lengkap</span>'; }
   const html = '<summary><span class="num">3</span>Dokumen wajib dilampirkan' + badge + "</summary>" +
     (g ? (G.length > 1 ? '<div class="dr-tabs" role="group" aria-label="Jenis tuntutan">' + G.map(x => { const n = bad(x);
           return '<button type="button" data-tab="' + (x.k === gk ? cur : x.tab) + '" aria-pressed="' + (x === g) + '">' + esc(x.short) + (n ? '<span class="dr-n">' + n + "</span>" : "") + "</button>"; }).join("") + "</div>" : "") +
-        '<div class="dr-gh">' + esc(g.nm) + '</div><p class="dr-src"><b>Asas:</b> ' + esc(g.src) + (g.cara ? '<br><b>Borang:</b> ' + esc(g.cara) : "") + "</p>" +
-        borangHtml(g) + '<div class="dr-legend" role="note"><b class="pk">Petunjuk simbol</b><span><i class="cb"></i>Tekan sendiri bila dokumen ada</span><span><i class="cb opt"></i>Jika berkenaan sahaja</span><span><i class="cb-auto"></i>Ikut tanda dalam jadual tarikh (bukan di sini)</span></div>' +
+        '<div class="dr-gh">' + esc(g.nm) + "</div>" +
+        borangHtml(g) +
         (g.has ? (() => {
           const evs = (g.k === "ot" ? ["elm", "elmeh"] : [g.k]).filter(k => mods().indexOf(k) >= 0).map(evalModule).filter(e => e.days.length);
           const isu = evs.reduce((t, e) => t + e.days.filter(x => x.k.length).length, 0);
@@ -2471,7 +2512,8 @@ function renderDocRef() {
         })() : "") +
         senaraiDok(g, li)
       : '<p class="dr-sub">Pilih jawatan dalam Langkah 1 untuk lihat dokumen yang perlu dilampirkan.</p>') +
-    '<ul class="pt dr-foot"><li>Lampirkan ikut turutan nombor.</li><li>Untuk KK dan PKD Hulu Langat, bukan hospital (tiada panggilan aktif atau roster BIKWSP).</li><li>Tuntutan perjalanan sahaja diisi melalui HRMIS.</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li><li>Hantar ikut tarikh akhir Unit Kewangan PKD.</li></ul>';
+    '<details class="dr-nota"><summary>Asas dan nota penghantaran</summary>' + (g ? '<p class="dr-src"><b>Asas:</b> ' + esc(g.src) + (g.cara ? '<br><b>Borang:</b> ' + esc(g.cara) : "") + "</p>" : "") +
+    '<ul class="pt dr-foot"><li>Lampirkan ikut turutan nombor.</li><li>Untuk KK dan PKD Hulu Langat, bukan hospital (tiada panggilan aktif atau roster BIKWSP).</li><li>Tuntutan perjalanan sahaja diisi melalui HRMIS.</li><li>Semua salinan perlu disahkan Ketua Jabatan.</li><li>Hantar ikut tarikh akhir Unit Kewangan PKD.</li></ul></details>';
   if (box._h !== html) { box._h = html; box.innerHTML = html; }
 }
 function renderOverview() {
