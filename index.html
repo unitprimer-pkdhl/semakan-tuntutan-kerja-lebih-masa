@@ -1521,10 +1521,16 @@ function evalModule(key) {
       c.thumbSebab = thumbSebab(key, r).filter(t => t.min); c.thumbKey = key;
       if (ra._habis) k = k.map(t => t === "Masa mula dan tamat sama" ? "Tiada baki OT selepas tolakan thumbprint" : t);
     }
+    if (THUMB_MOD[key]) {
+      // Jam dituntut = tempoh masa mula–tamat yang diisi; jam sebenar = tempoh selepas tolakan thumbprint lewat / keluar awal.
+      const tempoh = v => { const a = tmin(v.mula), b = tmin(v.tamat); return a == null || b == null || a === b ? 0 : (b < a ? b + 1440 : b) - a; };
+      c.jamTuntut = tempoh(r); c.jamSebenar = ra === r ? c.jamTuntut : ra._habis ? 0 : tempoh(ra);
+    }
     days.push({ d, wd, r, c, k, a });
   }
   const gagal = days.filter(x => x.k.length).length;
   const ev = { key, days, gagal, sum: {}, v: { cls: "idle", kp: "", why: [], notes: [] } };
+  if (THUMB_MOD[key]) { let jt = 0, js = 0; days.forEach(x => { jt += x.c.jamTuntut || 0; js += x.c.jamSebenar || 0; }); ev.sum.jt = jt; ev.sum.js = js; }
   const dit = numOrNull(M.dituntut);
   const bad = [], warn = [], notes = [];
   const v = ev.v;
@@ -1724,12 +1730,12 @@ function resultHtml(key) {
     '<small class="hint">Taip jumlah RM seperti yang ditulis dalam borang tuntutan. Sistem akan bandingkan dengan jumlah dikira di bawah.</small></div>';
   let facts = "", checks = "";
   if (isOt(key)) {
-    facts = (key === "elmeh" ? dd("Lokasi", "f-lok") : "") + dd("Kadar sejam asas", "f-asas", "adv") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Had 1/3 gaji pokok", "f-had") + dd("Cuti gantian", "f-cg");
+    facts = (key === "elmeh" ? dd("Lokasi", "f-lok") : "") + dd("Kadar sejam asas", "f-asas", "adv") + dd("Jam dituntut", "f-jt") + dd("Jam bekerja sebenar", "f-js") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Had 1/3 gaji pokok", "f-had") + dd("Cuti gantian", "f-cg");
     checks = ck("penyata", "Salinan penyata gaji terkini dilampirkan") + ck("lulus13", "Ada kelulusan pegawai P&amp;P Gred 12 ke atas (melebihi 1/3)", "dep-lebih");
   } else if (key === "etap") {
     facts = dd("Kategori", "f-kat", "adv") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
   } else if (key === "lokum") {
-    facts = dd("Lokasi", "f-lok") + dd("Kadar sejam", "f-kadar", "adv") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
+    facts = dd("Lokasi", "f-lok") + dd("Kadar sejam", "f-kadar", "adv") + dd("Jam dituntut", "f-jt") + dd("Jam bekerja sebenar", "f-js") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
   } else {
     facts = dd("Kadar sehari", "f-kadar", "adv") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
   }
@@ -2240,6 +2246,7 @@ function updateSummary(key, ev) {
   if (isOt(key)) {
     if (key === "elmeh") setDD("f-lok", lokTxt(S.lok));
     setDD("f-asas", S.gaji > 0 ? rmFmt(S.asas) + " sejam" : "Isi gaji pokok (langkah 1)", S.gaji > 0 ? "" : "warn");
+    setDD("f-jt", fmtJ(S.jt || 0)); setDD("f-js", fmtJ(S.js || 0));
     setDD("f-jam", (S.s || !S.m ? "Siang " + fmtJ(S.s) : "") + (S.s && S.m ? " · " : "") + (S.m ? "Malam " + fmtJ(S.m) : ""));
     setDD("f-rm", S.gaji > 0 ? rmFmt(S.rm) : "–");
     setDD("f-beza", S.gaji > 0 ? bezaTxt : "–", S.gaji > 0 ? bezaCls : "");
@@ -2261,6 +2268,7 @@ function updateSummary(key, ev) {
     if (S.kadarKosong) setDD("f-pct", "–"); else setPct(S.rm);
     const k = numOrNull(set["kadar" + j.lokum]);
     setDD("f-kadar", k != null ? rmFmt(k) + " (" + LOKUM_GRADE_L[j.lokum] + ")" : "Belum diisi dalam Tetapan", k != null ? "" : "warn");
+    setDD("f-jt", fmtJ(S.jt || 0)); setDD("f-js", fmtJ(S.js || 0));
     setDD("f-jam", fmtJ(S.jam));
     setDD("f-rm", S.kadarKosong ? "–" : rmFmt(S.rm));
     setDD("f-beza", bezaTxt, bezaCls);
@@ -2881,10 +2889,12 @@ function pdfModule(doc, key, y, no) {
   const bz = S.beza == null ? "-" : Math.abs(S.beza) <= 0.05 ? "Sepadan" : (S.beza > 0 ? "Lebih RM " : "Kurang RM ") + rmP(Math.abs(S.beza));
   const ditT = S.dit != null ? "RM " + rmP(S.dit) : "-";
   let info;
+  const jamBaris = ["Jam dituntut", fmtJ(S.jt || 0), "Jam bekerja sebenar", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint lewat / keluar awal)" : "")];
   const hadP = S.gaji > 0 ? "RM " + rmP(S.had) + (S.lebih ? " (melebihi)" : " (dalam had)") + (S.gabung ? "; dikira bersama " + (key === "elm" ? "OT extended hours" : "OT biasa") + ", jumlah RM " + rmP(S.basisTot) : "") : "-";
   if (isOt(key)) info = [
     ["Gaji pokok", S.gaji > 0 ? "RM " + rmP(S.gaji) : "-", "Kadar sejam asas", S.gaji > 0 ? "RM " + rmP(S.asas) : "-"],
     [key === "elmeh" ? "Lokasi" : "Jam dibayar", key === "elmeh" ? lokTxt(S.lok) : "Siang " + fmtJ(S.s) + ", malam " + fmtJ(S.m), "Cuti gantian", S.cg ? fmtJ(S.cg) : "-"],
+    jamBaris,
     ["Jumlah dikira", S.gaji > 0 ? "RM " + rmP(S.rm) : "-", "Jumlah dituntut", ditT],
     ["Beza", bz, "Had 1/3 gaji pokok", hadP],
     ["Penyata gaji", md("elm").penyata ? "Ada" : "Tiada", "Kelulusan Gred 12+", S.lebih ? (md("elm").lulus13 ? "Ada" : "Tiada") : "Tidak perlu"],
@@ -2900,6 +2910,7 @@ function pdfModule(doc, key, y, no) {
     const k = numOrNull(set["kadar" + j.lokum]);
     info = [
       ["Lokasi", lokTxt(S.lok), "Kadar sejam", k != null ? "RM " + rmP(k) : "Belum diisi"],
+      jamBaris,
       ["Jam dibayar", fmtJ(S.jam), "Had jam sehari", num(set.lokumHad) ? set.lokumHad + " jam" : "-"],
       ["Jumlah dikira", S.kadarKosong ? "-" : "RM " + rmP(S.rm), "Jumlah dituntut", ditT],
       ["Beza", bz, "Berbanding gaji pokok", S.kadarKosong ? "-" : pctInfo(S.rm).txt]
@@ -3057,7 +3068,7 @@ function buildPdfX(ringkasanAtas) {
   keys.forEach((k, i) => {
     y += PK.gap;
     // Tajuk, maklumat, keputusan dan beberapa baris jadual mesti muat sehalaman; jika tidak, mula halaman baharu.
-    const infoRows = { elm: 6, elmeh: 6, etap: 4, lokum: 4, bap: 2 }[k] || 4;
+    const infoRows = { elm: 7, elmeh: 7, etap: 4, lokum: 5, bap: 2 }[k] || 4;
     const need = 11 + infoRows * 5.5 + 16 + 9 + Math.min(evalModule(k).days.length, 3) * 8 + 10;
     if (y > 40 && y + need > H) { doc.addPage(); y = pdfMiniHeader(doc); }
     y = pdfModule(doc, k, y, i + 1);
