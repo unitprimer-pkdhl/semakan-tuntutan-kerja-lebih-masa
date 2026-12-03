@@ -961,7 +961,7 @@ input, select, textarea, .comp.tint input, .comp.tint select { background: var(-
 
   <section class="cara tutup" id="cara" aria-label="Cara guna" hidden>
     <ol class="cara-l">
-      <li><a href="#step1"><b>Isi maklumat pegawai</b><span>Nama, jawatan, klinik dan bulan tuntutan.</span></a></li>
+      <li><a href="#step1"><b>Isi maklumat pegawai</b><span>Nama, jawatan, fasiliti dan bulan tuntutan.</span></a></li>
       <li><a href="#step2"><b>Tekan tarikh dalam kalendar</b><span>Pilih jenis tuntutan (on-call / extended hours / OT), kemudian tekan tarikh bertugas. Masa extended hours diisi automatik ikut waktu dalam surat arahan.</span></a></li>
       <li><a href="#docRef"><b>Tanda dokumen yang ada</b><span>Dalam jadual (atau butang <b>Butiran</b> di telefon), kemudian tekan kotak dalam senarai dokumen.</span></a></li>
       <li><a href="#step3"><b>Semak dan muat turun PDF</b><span>Tekan bar di bawah skrin untuk terus ke bahagian belum lengkap. Bila <b>LENGKAP</b>, muat turun PDF dan lampirkan bersama borang.</span></a></li>
@@ -978,7 +978,7 @@ input, select, textarea, .comp.tint input, .comp.tint select { background: var(-
     <div class="fields">
       <div class="field span2"><label for="nama">Nama pegawai</label><input id="nama" type="text" autocomplete="off" placeholder="Contoh: Nur Aisyah binti Ahmad"><small class="name-note" id="identityHint">Untuk pegawai lain, guna <b>Refresh semua</b> (butang ⋯ di bawah) supaya rekod tidak bercampur.</small></div>
       <div class="field span2"><label for="jawatan">Jawatan</label><select id="jawatan"></select></div>
-      <div class="field"><label for="fasiliti">Klinik bertugas</label><select id="fasiliti"></select></div>
+      <div class="field"><label for="fasiliti">Fasiliti bertugas</label><select id="fasiliti"></select></div>
       <div class="field"><label for="bulan">Bulan tuntutan</label><input id="bulan" type="month"></div>
       <div class="field span2" id="kaliField" hidden><label id="kaliL">Kali pertama membuat tuntutan dalam perkhidmatan di daerah ini?</label>
         <div class="pilih2" role="radiogroup" aria-labelledby="kaliL"><button type="button" role="radio" data-kali="ya" aria-checked="false">Ya</button><button type="button" role="radio" data-kali="tidak" aria-checked="false">Tidak</button></div>
@@ -1368,7 +1368,7 @@ const MODS = {
 };
 const isOt = k => k === "elm" || k === "elmeh";
 const isEh = k => k === "lokum" || k === "elmeh";
-const FASILITI = [["", "Pilih klinik kesihatan"],
+const FASILITI = [["", "Pilih fasiliti"], ["pkdhl", "Pejabat Kesihatan Daerah Hulu Langat"],
   ["ampang", "KK Ampang"], ["balakong", "KK Balakong"], ["bsp", "KK Bandar Seri Putra"], ["btho", "KK Bandar Tun Hussein Onn"],
   ["bangi", "KK Bangi"], ["bt9", "KK Batu 9"], ["bt14", "KK Batu 14"], ["beranang", "KK Beranang"],
   ["kajang", "KK Kajang"], ["rinching", "KK Rinching Tengah"], ["semenyih", "KK Semenyih"],
@@ -1586,7 +1586,7 @@ function evalModule(key) {
     notes.push("Kadar dan syarat elaun ini belum disahkan. Semakan dokumen asas sahaja.");
   }
   if (!String(state.nama || "").trim()) bad.push("Nama pegawai belum diisi");
-  if (!state.fasiliti) bad.push("Klinik bertugas belum dipilih");
+  if (!state.fasiliti) bad.push("Fasiliti bertugas belum dipilih");
   const yr=monthInfo().y;
   if (yr < 2026 || yr > 2027) warn.push("Senarai cuti umum tahun " + yr + " belum dimasukkan; sahkan jenis hari secara manual.");
   if (yr === 2027) warn.push("Cuti ganti/peristiwa 2027 perlu disemak dengan pengumuman rasmi.");
@@ -2607,7 +2607,7 @@ function sorot(el, pesan) {
 function isuPertama() {
   if (!String(state.nama || "").trim()) return { el: () => $("nama"), m: "isi nama pegawai" };
   if (!state.jawatan) return { el: () => $("jawatan"), m: "pilih jawatan" };
-  if (!state.fasiliti) return { el: () => $("fasiliti"), m: "pilih klinik bertugas" };
+  if (!state.fasiliti) return { el: () => $("fasiliti"), m: "pilih fasiliti bertugas" };
   const ms = mods(), cur = activeTab(), urut = [cur].concat(ms.filter(k => k !== cur));
   if (ms.some(isOt) && urut.some(k => isOt(k) && evalModule(k).days.length) && !(num(state.gaji) > 0)) return { el: () => $("gaji"), m: "isi gaji pokok" };
   for (const k of urut) {
@@ -3079,7 +3079,7 @@ function buildPdfX(ringkasanAtas) {
 function pdfCheck() {
   if (!window.jspdf || !window.jspdf.jsPDF) return "PDF belum sedia. Cuba lagi sebentar.";
   if (!mods().some(k => evalModule(k).days.length)) return "Tiada tarikh untuk dimasukkan dalam PDF.";
-  if (!String(state.nama || "").trim() || !state.fasiliti) return "Isi nama pegawai dan klinik sebelum jana PDF.";
+  if (!String(state.nama || "").trim() || !state.fasiliti) return "Isi nama pegawai dan fasiliti sebelum jana PDF.";
   return "";
 }
 function pdfName() {
