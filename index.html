@@ -1600,7 +1600,7 @@ function evalModule(key) {
     notes.push("Kadar dan syarat elaun ini belum disahkan. Semakan dokumen asas sahaja.");
   }
   if (THUMB_MOD[key] && days.length && ev.sum.jbeza != null) {
-    if (ev.sum.jbeza > 0) bad.push("Jam dituntut (" + fmtJ(ev.sum.jd) + ") melebihi jam bekerja sebenar (" + fmtJ(ev.sum.js) + ") sebanyak " + fmtJ(ev.sum.jbeza));
+    if (ev.sum.jbeza > 0) bad.push("Jam dituntut melebihi jam sebenar sebanyak " + fmtJ(ev.sum.jbeza));
     else if (ev.sum.jbeza < 0) notes.push("Pegawai menuntut " + fmtJ(-ev.sum.jbeza) + " kurang daripada jam bekerja sebenar.");
   }
   if (!String(state.nama || "").trim()) bad.push("Nama pegawai belum diisi");
@@ -2879,8 +2879,8 @@ function pdfVerdict(doc, y, label, v) {
   doc.setFillColor(col[0], col[1], col[2]); doc.rect(14, y, W - 28, hBar, "F");
   doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(col[3], col[4], col[5]);
   doc.text(P(label + ": " + v.kp), 17, y + 6.5);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(30, 30, 30);
-  doc.text(lines, 96, y + 6);
+  doc.setFont("helvetica", v.cls === "bad" ? "bolditalic" : "normal"); doc.setFontSize(8.6); doc.setTextColor(30, 30, 30);
+  doc.text(lines, 96, y + 6); doc.setFont("helvetica", "normal");
   return y + hBar + 3;
 }
 
@@ -2911,8 +2911,8 @@ function pdfModule(doc, key, y, no) {
   const bz = S.beza == null ? "-" : Math.abs(S.beza) <= 0.05 ? "Sepadan" : (S.beza > 0 ? "Lebih RM " : "Kurang RM ") + rmP(Math.abs(S.beza));
   const ditT = S.dit != null ? "RM " + rmP(S.dit) : "-";
   let info;
-  const jdT = S.jd == null ? "Belum diisi" : fmtJ(S.jd) + (S.jbeza > 0 ? " (lebih " + fmtJ(S.jbeza) + " daripada jam sebenar)" : S.jbeza < 0 ? " (kurang " + fmtJ(-S.jbeza) + " daripada jam sebenar)" : " (sepadan)");
-  const jamBaris = ["Jam dituntut (borang)", jdT, "Jam bekerja sebenar", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint lewat / keluar awal)" : "")];
+  const jdT = S.jd == null ? "Belum diisi" : fmtJ(S.jd) + (S.jbeza > 0 ? " (lebih " + fmtJ(S.jbeza) + ")" : S.jbeza < 0 ? " (kurang " + fmtJ(-S.jbeza) + ")" : " (sepadan)");
+  const jamBaris = ["Jam dituntut (borang)", jdT, "Jam bekerja sebenar", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint)" : "")];
   const hadP = S.gaji > 0 ? "RM " + rmP(S.had) + (S.lebih ? " (melebihi)" : " (dalam had)") + (S.gabung ? "; dikira bersama " + (key === "elm" ? "OT extended hours" : "OT biasa") + ", jumlah RM " + rmP(S.basisTot) : "") : "-";
   if (isOt(key)) info = [
     ["Gaji pokok", S.gaji > 0 ? "RM " + rmP(S.gaji) : "-", "Kadar sejam asas", S.gaji > 0 ? "RM " + rmP(S.asas) : "-"],
@@ -2942,8 +2942,16 @@ function pdfModule(doc, key, y, no) {
     const k = numOrNull(set.bapKadar);
     info = [["Kadar sehari", k != null ? "RM " + rmP(k) : "Belum diisi", "Jumlah dikira", S.kadarKosong ? "-" : "RM " + rmP(S.rm)], ["Jumlah dituntut", ditT, "Beza", bz]];
   }
+  // Bahagian bermasalah dalam kotak maklumat: nilai ditulis tebal condong merah.
+  const MSO = isOt(key) ? md("elm") : {};
+  const salah = { "Beza": S.beza != null && S.beza > 0.05, "Jam dituntut (borang)": S.jbeza > 0, "Had 1/3 gaji pokok": !!S.lebih && !MSO.lulus13,
+    "Penyata gaji": isOt(key) && !MSO.penyata, "Kelulusan Gred 12+": !!S.lebih && !MSO.lulus13, "Jarak rumah": key === "etap" && !md(key).jarak };
   doc.autoTable({ startY: y + (PK === PK_MAMPAT ? 1 : 3), body: info.map(r => r.map(P)), theme: "plain", styles: { fontSize: PK.info, cellPadding: PK.infoPad },
-    columnStyles: { 0: { fontStyle: "bold", cellWidth: 36 }, 1: { cellWidth: 96 }, 2: { fontStyle: "bold", cellWidth: 46 } }, margin: { left: 14, right: 14 } });
+    columnStyles: { 0: { fontStyle: "bold", cellWidth: 36 }, 1: { cellWidth: 96 }, 2: { fontStyle: "bold", cellWidth: 46 } }, margin: { left: 14, right: 14 },
+    didParseCell: h => {
+      if (h.section !== "body" || (h.column.index !== 1 && h.column.index !== 3)) return;
+      if (salah[(info[h.row.index] || [])[h.column.index - 1]]) { h.cell.styles.fontStyle = "bolditalic"; h.cell.styles.textColor = PDF_MERAH; }
+    } });
   y = doc.lastAutoTable.finalY + 2;
 
   y = pdfVerdict(doc, y, "KEPUTUSAN", ev.v);
@@ -2975,6 +2983,7 @@ function pdfModule(doc, key, y, no) {
     cs = { 0: { cellWidth: 18 }, 1: { cellWidth: 26 }, 2: { cellWidth: 18, halign: "right" }, 3: { cellWidth: 24, fontStyle: "bold" } };
   }
   const stCol = head.indexOf("Status"), lastCol = head.length - 1;
+  const barisSalah = ev.days.map(x => x.k.length > 0 || x.a.length > 0 || tolakNota(x).length > 0);
   doc.autoTable({
     startY: y, head: [head.map(P)], body: body.map(r => r.map(P)), theme: "grid",
     styles: { fontSize: PK.det, cellPadding: PK.detPad, valign: "middle", lineColor: [200, 208, 214], lineWidth: 0.15 },
@@ -2984,6 +2993,7 @@ function pdfModule(doc, key, y, no) {
       if (h.section !== "body") return;
       if (h.column.index === stCol) h.cell.styles.textColor = h.cell.raw === "LENGKAP" ? [29, 122, 70] : h.cell.raw === "PERLU SEMAK" ? [138, 90, 0] : [179, 38, 30];
       if (h.column.index === lastCol) h.cell.styles.textColor = [150, 40, 30];
+      if (barisSalah[h.row.index] && (h.column.index === lastCol || (h.column.index === stCol && h.cell.raw !== "LENGKAP"))) h.cell.styles.fontStyle = "bolditalic";
     }
   });
   return doc.lastAutoTable.finalY;
@@ -3003,7 +3013,8 @@ function pdfDocGroup(doc, y, g) {
     headStyles: { fillColor: [226, 236, 239], textColor: [15, 92, 110], fontStyle: "bold", fontSize: 7.8 },
     columnStyles: { 0: { cellWidth: 10, halign: "center" }, 1: { cellWidth: 92, fontStyle: "bold" }, 2: { fontSize: PK.ket, fontStyle: "italic", textColor: [90, 90, 90] }, 3: { cellWidth: 30 }, 4: { cellWidth: 18 } },
     margin: { left: 14, right: 14 },
-    didParseCell: h => { if (h.section === "body" && h.column.index === 3) { const k = L[h.row.index].s[0]; h.cell.styles.textColor = k === "ok" ? [27, 127, 75] : k === "bad" ? [180, 35, 24] : [90, 90, 90]; h.cell.styles.fontStyle = "bold"; } },
+    didParseCell: h => { if (h.section === "body" && h.column.index === 3) { const k = L[h.row.index].s[0]; h.cell.styles.textColor = k === "ok" ? [27, 127, 75] : k === "bad" ? [180, 35, 24] : [90, 90, 90]; h.cell.styles.fontStyle = k === "bad" ? "bolditalic" : "bold"; }
+      if (h.section === "body" && h.column.index === 1 && L[h.row.index].s[0] === "bad") h.cell.styles.fontStyle = "bolditalic"; },
     didDrawCell: h => { if (h.section === "body" && h.column.index === 4) { const sz = 3.6, cx = h.cell.x + h.cell.width / 2 - sz / 2, cy = h.cell.y + h.cell.height / 2 - sz / 2; h.doc.setDrawColor(90, 90, 90); h.doc.setLineWidth(0.25); h.doc.rect(cx, cy, sz, sz); } } });
   return doc.lastAutoTable.finalY;
 }
@@ -3032,6 +3043,7 @@ function pdfRingkasan(doc, y, keys) {
     didParseCell: h => {
       if (h.section !== "body") return;
       if (h.row.index === last) { h.cell.styles.fontStyle = "bold"; h.cell.styles.fillColor = [238, 243, 245]; h.cell.styles.fontSize = 9.6; }
+      if (h.column.index === 4 && h.cell.raw === "BELUM LENGKAP") h.cell.styles.fontStyle = "bolditalic";
       if (h.column.index === 4) h.cell.styles.textColor = h.cell.raw === "SEMAKAN LENGKAP" ? [29, 122, 70] : h.cell.raw === "BELUM LENGKAP" ? [179, 38, 30] : h.cell.raw === "-" ? [60, 60, 60] : [138, 90, 0];
     } });
   let ny = doc.lastAutoTable.finalY;
@@ -3040,6 +3052,57 @@ function pdfRingkasan(doc, y, keys) {
   if (unknown) { ny += 4; doc.text("* Belum termasuk tuntutan yang kadar atau gajinya belum diisi.", 14, ny); }
   doc.setFont("helvetica", "normal"); doc.setTextColor(30, 30, 30);
   return ny;
+}
+// Ulasan di hujung PDF: apa yang menghalang kelulusan dan apa perlu dibetulkan. Satu baris bagi satu perkara.
+const PDF_MERAH = [179, 38, 30];
+const PDF_PENDEK = { etap: "On-call", lokum: "Lokum EH", elmeh: "OT EH", elm: "OT biasa", bap: "BAP" };
+function pdfBetulkan(w, S) {
+  if (/melebihi kiraan/.test(w)) return "Betulkan jumlah dalam borang kepada RM " + rmP(S.rm);
+  if (/^Jam dituntut/.test(w)) return "Betulkan jam dalam borang kepada " + fmtJ(S.js || 0);
+  if (/penyata gaji/.test(w)) return "Lampirkan penyata gaji";
+  if (/1\/3 gaji/.test(w)) return "Dapatkan kelulusan pegawai Gred 12 ke atas";
+  if (/^Isi jumlah dituntut/.test(w)) return "Isi jumlah RM seperti dalam borang";
+  if (/had jam sehari/.test(w)) return "Dapatkan kelulusan khas Ketua Jabatan";
+  if (/33 km/.test(w)) return "Sahkan jarak rumah";
+  if (/belum diisi dalam Tetapan/.test(w)) return "Isi kadar dalam Tetapan";
+  if (/^Nama pegawai/.test(w)) return "Isi nama pegawai";
+  if (/^Fasiliti/.test(w)) return "Pilih fasiliti";
+  if (/Unit Kewangan/.test(w)) return "Sahkan dengan Unit Kewangan";
+  return "Semak dan betulkan";
+}
+function ulasanItems(keys) {
+  const out = [], seen = {};
+  const add = (bah, masalah, betul) => { if (seen[masalah]) return; seen[masalah] = 1; out.push([bah, masalah, betul]); };
+  keys.forEach(k => {
+    const ev = evalModule(k), S = ev.sum, nm = PDF_PENDEK[k] || k;
+    if (ev.v.cls === "bad" || ev.v.cls === "warn") ev.v.why.forEach(w => {
+      if (/tarikh tidak lengkap/.test(w)) return; // disenaraikan ikut tarikh di bawah
+      add(/^Nama pegawai|^Fasiliti|^Senarai cuti|^Cuti ganti/.test(w) ? "Maklumat" : nm, w.replace(/ \(paparan Penuh\)/, ""), pdfBetulkan(w, S));
+    });
+    ev.days.forEach(x => { if (x.k.length) add(nm, x.d + " " + HARI[x.wd] + ": " + x.k.join(", "), "Lengkapkan untuk tarikh ini"); });
+  });
+  const dok = [];
+  docGroups().filter(g => g.has).forEach(g => { const S = susunDok(g.L); S.rasmi.concat(S.pkd).map(o => o.i).filter(i => i.s && i.s[0] === "bad").forEach(i => { if (dok.indexOf(i.t) < 0) dok.push(i.t); }); });
+  if (dok.length) add("Dokumen", dok.join("; "), "Lampirkan dan tandakan");
+  return out;
+}
+function pdfUlasanTinggi(keys) { return 8.5 + 6 + (ulasanItems(keys).length + 1) * 6.2; }
+function pdfUlasan(doc, y, keys) {
+  const it = ulasanItems(keys), H = doc.internal.pageSize.getHeight();
+  y += PK.gap;
+  if (y + 24 > H - 8) { doc.addPage(); y = pdfMiniHeader(doc); }
+  if (!it.length) {
+    doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(29, 122, 70);
+    doc.text("ULASAN: Tiada pembetulan diperlukan.", 14, y + 4); doc.setFont("helvetica", "normal"); doc.setTextColor(30, 30, 30);
+    return y + 5;
+  }
+  y = pdfSecHead(doc, y, "ULASAN: BELUM BOLEH DILULUSKAN", it.length + " perkara perlu dibetulkan", PDF_MERAH) + 1;
+  doc.autoTable({ startY: y, head: [["Bil", "Bahagian", "Masalah", "Pembetulan"]], body: it.map((r, n) => [String(n + 1)].concat(r).map(P)), theme: "grid",
+    styles: { fontSize: PK.sum, cellPadding: PK.sumPad, lineColor: [200, 208, 214], lineWidth: 0.15, valign: "middle" },
+    headStyles: { fillColor: [247, 232, 230], textColor: PDF_MERAH, fontStyle: "bold" },
+    columnStyles: { 0: { cellWidth: 10, halign: "center" }, 1: { cellWidth: 26 }, 2: { fontStyle: "bolditalic", textColor: PDF_MERAH }, 3: { cellWidth: 92 } },
+    margin: { left: 14, right: 14 } });
+  return doc.lastAutoTable.finalY;
 }
 function pdfSign(doc, y) {
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
@@ -3087,7 +3150,7 @@ function buildPdfX(ringkasanAtas) {
   doc.setFont("helvetica","normal"); doc.setTextColor(30,30,30); y += 5;
   const keys = PDF_SUSUN.filter(k => mods().indexOf(k) >= 0 && evalModule(k).days.length);
   const G = docGroups().filter(g => g.has), grpKey = k => isOt(k) ? "ot" : k;
-  if (ringkasanAtas) { y = pdfRingkasan(doc, y, keys); y = pdfSign(doc, y) + (PK === PK_MAMPAT ? 1 : 4); }
+  if (ringkasanAtas) { y = pdfRingkasan(doc, y, keys); y = pdfUlasan(doc, y, keys); y = pdfSign(doc, y) + (PK === PK_MAMPAT ? 1 : 4); }
   keys.forEach((k, i) => {
     y += PK.gap;
     // Tajuk, maklumat, keputusan dan beberapa baris jadual mesti muat sehalaman; jika tidak, mula halaman baharu.
@@ -3101,9 +3164,10 @@ function buildPdfX(ringkasanAtas) {
   });
   if (!ringkasanAtas) {
     y += PK.gap + 3;
-    const need = pdfRingkasanTinggi(keys) + 20;
+    const need = pdfRingkasanTinggi(keys) + pdfUlasanTinggi(keys) + 20;
     if (y + need > H - 6) { doc.__ringkasanBaru = true; doc.addPage(); y = pdfMiniHeader(doc); }
     y = pdfRingkasan(doc, y, keys);
+    y = pdfUlasan(doc, y, keys);
     y = pdfSign(doc, y);
   }
   doc.__akhirY = doc.lastAutoTable && doc.lastAutoTable.finalY > y ? doc.lastAutoTable.finalY : y;
