@@ -745,6 +745,10 @@ tr.sasar > td { background-color: var(--warn-soft); }
 .isi-kotak.diisi .isi-tag { background: var(--ok); }
 .isi-baris { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .isi-baris .money { flex: 1 1 180px; max-width: 280px; }
+.jam-baris input { flex: 0 1 110px; min-width: 70px; background: var(--surface); border: 2px solid var(--accent); font-size: 1.1rem; font-weight: 600; min-height: 44px; font-family: var(--font-num); }
+.jam-baris select { flex: 0 0 auto; width: auto; background: var(--surface); border: 2px solid var(--accent); font-size: 1.05rem; font-weight: 600; min-height: 44px; }
+.jam-baris span { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+.isi-kotak + .isi-kotak { margin-top: 10px; }
 .isi-kotak #s-dit { background: var(--surface); border: 2px solid var(--accent); font-size: 1.1rem; font-weight: 600; min-height: 44px; }
 .isi-kotak #s-dit::placeholder { color: var(--muted); font-weight: 400; }
 .isi-kotak #s-dit:focus { outline: 3px solid var(--accent-soft); }
@@ -1530,7 +1534,11 @@ function evalModule(key) {
   }
   const gagal = days.filter(x => x.k.length).length;
   const ev = { key, days, gagal, sum: {}, v: { cls: "idle", kp: "", why: [], notes: [] } };
-  if (THUMB_MOD[key]) { let jt = 0, js = 0; days.forEach(x => { jt += x.c.jamTuntut || 0; js += x.c.jamSebenar || 0; }); ev.sum.jt = jt; ev.sum.js = js; }
+  if (THUMB_MOD[key]) { let jt = 0, js = 0; days.forEach(x => { jt += x.c.jamTuntut || 0; js += x.c.jamSebenar || 0; }); ev.sum.jt = jt; ev.sum.js = js;
+    // Jam dituntut ikut borang (diisi pegawai / penyemak); null = belum diisi.
+    const jj = numOrNull(M.jamDitJ), jm = numOrNull(M.jamDitM);
+    ev.sum.jd = jj == null && !(jm > 0) ? null : Math.round((jj || 0) * 60 + (jm || 0));
+    ev.sum.jbeza = ev.sum.jd == null ? null : ev.sum.jd - js; }
   const dit = numOrNull(M.dituntut);
   const bad = [], warn = [], notes = [];
   const v = ev.v;
@@ -1590,6 +1598,10 @@ function evalModule(key) {
     if (dit == null) warn.push("Isi jumlah dituntut untuk banding dengan kiraan.");
     warn.push("Syarat dan kadar Bersedia Atas Panggilan perlu pengesahan Unit Kewangan.");
     notes.push("Kadar dan syarat elaun ini belum disahkan. Semakan dokumen asas sahaja.");
+  }
+  if (THUMB_MOD[key] && days.length && ev.sum.jbeza != null) {
+    if (ev.sum.jbeza > 0) bad.push("Jam dituntut (" + fmtJ(ev.sum.jd) + ") melebihi jam bekerja sebenar (" + fmtJ(ev.sum.js) + ") sebanyak " + fmtJ(ev.sum.jbeza));
+    else if (ev.sum.jbeza < 0) notes.push("Pegawai menuntut " + fmtJ(-ev.sum.jbeza) + " kurang daripada jam bekerja sebenar.");
   }
   if (!String(state.nama || "").trim()) bad.push("Nama pegawai belum diisi");
   if (!state.fasiliti) bad.push("Fasiliti bertugas belum dipilih");
@@ -1728,20 +1740,25 @@ function resultHtml(key) {
     '<div class="isi-baris"><div class="money"><span>RM</span><input id="s-dit" data-mk="dituntut" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="' + esc(M.dituntut) + '"></div>' +
     '<button type="button" class="ghost small" data-act="guna-kira" id="s-guna" hidden>Guna jumlah dikira</button></div>' +
     '<small class="hint">Taip jumlah RM seperti yang ditulis dalam borang tuntutan. Sistem akan bandingkan dengan jumlah dikira di bawah.</small></div>';
+  const jamAda = (M.jamDitJ !== "" && M.jamDitJ != null) || num(M.jamDitM) > 0;
+  const jamIn = !THUMB_MOD[key] ? "" : '<div class="field isi-kotak' + (jamAda ? " diisi" : "") + '" id="kotakJam"><label for="s-jamj"><span class="isi-tag">' + (jamAda ? "✓ Diisi" : "Isi di sini") + '</span> Jumlah jam yang anda tuntut dalam borang</label>' +
+    '<div class="isi-baris jam-baris"><input id="s-jamj" data-mk="jamDitJ" type="number" inputmode="numeric" step="1" min="0" max="400" placeholder="0" value="' + esc(M.jamDitJ == null ? "" : M.jamDitJ) + '" aria-label="Jam"><span>jam</span>' +
+    '<select id="s-jamm" data-mk="jamDitM" aria-label="Minit">' + ["0", "15", "30", "45"].map(v => '<option value="' + v + '"' + (String(M.jamDitM || "0") === v ? " selected" : "") + ">" + v + "</option>").join("") + '</select><span>minit</span></div>' +
+    '<small class="hint">Taip jumlah jam seperti yang ditulis dalam borang tuntutan. Sistem akan bandingkan dengan jam bekerja sebenar.</small></div>';
   let facts = "", checks = "";
   if (isOt(key)) {
-    facts = (key === "elmeh" ? dd("Lokasi", "f-lok") : "") + dd("Kadar sejam asas", "f-asas", "adv") + dd("Jam dituntut", "f-jt") + dd("Jam bekerja sebenar", "f-js") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Had 1/3 gaji pokok", "f-had") + dd("Cuti gantian", "f-cg");
+    facts = (key === "elmeh" ? dd("Lokasi", "f-lok") : "") + dd("Kadar sejam asas", "f-asas", "adv") + dd("Jam dituntut (borang)", "f-jt") + dd("Jam bekerja sebenar", "f-js") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Had 1/3 gaji pokok", "f-had") + dd("Cuti gantian", "f-cg");
     checks = ck("penyata", "Salinan penyata gaji terkini dilampirkan") + ck("lulus13", "Ada kelulusan pegawai P&amp;P Gred 12 ke atas (melebihi 1/3)", "dep-lebih");
   } else if (key === "etap") {
     facts = dd("Kategori", "f-kat", "adv") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
   } else if (key === "lokum") {
-    facts = dd("Lokasi", "f-lok") + dd("Kadar sejam", "f-kadar", "adv") + dd("Jam dituntut", "f-jt") + dd("Jam bekerja sebenar", "f-js") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
+    facts = dd("Lokasi", "f-lok") + dd("Kadar sejam", "f-kadar", "adv") + dd("Jam dituntut (borang)", "f-jt") + dd("Jam bekerja sebenar", "f-js") + dd("Jam dibayar", "f-jam") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
   } else {
     facts = dd("Kadar sehari", "f-kadar", "adv") + dd("Jumlah dikira", "f-rm") + dd("Beza dengan tuntutan", "f-beza", ditAdv) + dd("Berbanding gaji pokok", "f-pct", "adv");
   }
   return '<div class="top" id="sumPanel"><div class="vstrip idle" id="verdict"><span class="label">' + esc(tabL(key)) + '</span><span class="big" id="v-kp"></span><span class="stats" id="v-stats"></span></div>' +
     '<ul class="why" id="v-why"></ul><div class="notes" id="v-notes"></div>' +
-    '<div class="top-grid"><div class="fields one">' + dit + '</div><dl class="facts">' + facts + "</dl></div>" +
+    '<div class="top-grid"><div class="fields one">' + dit + jamIn + '</div><dl class="facts">' + facts + "</dl></div>" +
     (checks ? '<div class="docbox"><div class="sec-h">Dokumen tuntutan</div><div class="clist">' + checks + "</div></div>" : "") + "</div>" +
     '<div id="overview"></div>' + ruleHtml(key);
 }
@@ -2246,7 +2263,9 @@ function updateSummary(key, ev) {
   if (isOt(key)) {
     if (key === "elmeh") setDD("f-lok", lokTxt(S.lok));
     setDD("f-asas", S.gaji > 0 ? rmFmt(S.asas) + " sejam" : "Isi gaji pokok (langkah 1)", S.gaji > 0 ? "" : "warn");
-    setDD("f-jt", fmtJ(S.jt || 0)); setDD("f-js", fmtJ(S.js || 0));
+    setDD("f-jt", S.jd == null ? "Belum diisi" : fmtJ(S.jd) + (S.jbeza > 0 ? " · lebih " + fmtJ(S.jbeza) : S.jbeza < 0 ? " · kurang " + fmtJ(-S.jbeza) : " · sepadan"), S.jd == null ? "" : S.jbeza > 0 ? "bad" : S.jbeza < 0 ? "warn" : "ok");
+    setDD("f-js", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint)" : ""));
+    { const kj = $("kotakJam"); if (kj) { const ad = S.jd != null; kj.classList.toggle("diisi", ad); const tg = kj.querySelector(".isi-tag"); if (tg) tg.textContent = ad ? "✓ Diisi" : "Isi di sini"; } }
     setDD("f-jam", (S.s || !S.m ? "Siang " + fmtJ(S.s) : "") + (S.s && S.m ? " · " : "") + (S.m ? "Malam " + fmtJ(S.m) : ""));
     setDD("f-rm", S.gaji > 0 ? rmFmt(S.rm) : "–");
     setDD("f-beza", S.gaji > 0 ? bezaTxt : "–", S.gaji > 0 ? bezaCls : "");
@@ -2268,7 +2287,9 @@ function updateSummary(key, ev) {
     if (S.kadarKosong) setDD("f-pct", "–"); else setPct(S.rm);
     const k = numOrNull(set["kadar" + j.lokum]);
     setDD("f-kadar", k != null ? rmFmt(k) + " (" + LOKUM_GRADE_L[j.lokum] + ")" : "Belum diisi dalam Tetapan", k != null ? "" : "warn");
-    setDD("f-jt", fmtJ(S.jt || 0)); setDD("f-js", fmtJ(S.js || 0));
+    setDD("f-jt", S.jd == null ? "Belum diisi" : fmtJ(S.jd) + (S.jbeza > 0 ? " · lebih " + fmtJ(S.jbeza) : S.jbeza < 0 ? " · kurang " + fmtJ(-S.jbeza) : " · sepadan"), S.jd == null ? "" : S.jbeza > 0 ? "bad" : S.jbeza < 0 ? "warn" : "ok");
+    setDD("f-js", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint)" : ""));
+    { const kj = $("kotakJam"); if (kj) { const ad = S.jd != null; kj.classList.toggle("diisi", ad); const tg = kj.querySelector(".isi-tag"); if (tg) tg.textContent = ad ? "✓ Diisi" : "Isi di sini"; } }
     setDD("f-jam", fmtJ(S.jam));
     setDD("f-rm", S.kadarKosong ? "–" : rmFmt(S.rm));
     setDD("f-beza", bezaTxt, bezaCls);
@@ -2628,6 +2649,7 @@ function isuPertama() {
     if (isOt(k) && !MS.penyata) return { tab: k, el: () => document.querySelector('#result [data-mk="penyata"]'), m: "tandakan salinan penyata gaji" };
     if (k === "etap" && !md("etap").jarak) return { tab: k, el: () => document.querySelector('#module [data-mk="jarak"]'), m: "sahkan rumah dalam 33 km / 30 minit" };
     if (ev.v.cls === "bad" && ev.v.why.some(w => /melebihi kiraan/.test(w))) return { tab: k, el: () => $("s-dit"), m: "jumlah dituntut melebihi kiraan" };
+    if (ev.v.cls === "bad" && ev.v.why.some(w => /^Jam dituntut/.test(w))) return { tab: k, el: () => $("s-jamj"), m: "jam dituntut melebihi jam bekerja sebenar" };
   }
   if (state.kaliPertama == null && urut.some(k => evalModule(k).days.length)) return { el: () => document.querySelector("[data-kali]"), m: "jawab soalan kali pertama membuat tuntutan" };
   // Dokumen yang belum ditanda / belum lengkap dalam panel dokumen
@@ -2889,7 +2911,8 @@ function pdfModule(doc, key, y, no) {
   const bz = S.beza == null ? "-" : Math.abs(S.beza) <= 0.05 ? "Sepadan" : (S.beza > 0 ? "Lebih RM " : "Kurang RM ") + rmP(Math.abs(S.beza));
   const ditT = S.dit != null ? "RM " + rmP(S.dit) : "-";
   let info;
-  const jamBaris = ["Jam dituntut", fmtJ(S.jt || 0), "Jam bekerja sebenar", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint lewat / keluar awal)" : "")];
+  const jdT = S.jd == null ? "Belum diisi" : fmtJ(S.jd) + (S.jbeza > 0 ? " (lebih " + fmtJ(S.jbeza) + " daripada jam sebenar)" : S.jbeza < 0 ? " (kurang " + fmtJ(-S.jbeza) + " daripada jam sebenar)" : " (sepadan)");
+  const jamBaris = ["Jam dituntut (borang)", jdT, "Jam bekerja sebenar", fmtJ(S.js || 0) + ((S.jt || 0) > (S.js || 0) ? " (tolak " + fmtJ(S.jt - S.js) + " thumbprint lewat / keluar awal)" : "")];
   const hadP = S.gaji > 0 ? "RM " + rmP(S.had) + (S.lebih ? " (melebihi)" : " (dalam had)") + (S.gabung ? "; dikira bersama " + (key === "elm" ? "OT extended hours" : "OT biasa") + ", jumlah RM " + rmP(S.basisTot) : "") : "-";
   if (isOt(key)) info = [
     ["Gaji pokok", S.gaji > 0 ? "RM " + rmP(S.gaji) : "-", "Kadar sejam asas", S.gaji > 0 ? "RM " + rmP(S.asas) : "-"],
